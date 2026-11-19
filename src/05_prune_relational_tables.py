@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-src/02_prune_relational_tables.py
+src/05_prune_relational_tables.py
 
-Downstream Relational Pruning Pipeline.
+Downstream Relational Pruning Pipeline:
 Uses data/interim/cohort_patent_ids.parquet as a fast hash lookup filter to stream
-and prune raw USPTO / PatentsView bulk data tables down to the target Fortune 500 analysis cohort.
+and prune auxiliary USPTO / PatentsView bulk data tables directly to data/interim/.
 
 Target Relational Tables:
   1. g_application.tsv.zip          -> data/interim/filtered_application.parquet
   2. g_cpc_current.tsv.zip          -> data/interim/filtered_cpc.parquet
   3. patent_document_stats.csv      -> data/interim/filtered_claim_stats.parquet
   4. g_foreign_citation.tsv.zip     -> data/interim/filtered_foreign_citations.parquet
-  5. g_us_patent_citation.tsv.zip   -> data/interim/filtered_us_citations.parquet
-  (optional: g_assignee_disambiguated.tsv.zip -> data/interim/filtered_assignees.parquet)
+  5. g_us_patent_citation.tsv.zip   -> data/interim/filtered_us_citations.parquet (patent_id or citation_id in cohort)
+  6. g_assignee_disambiguated.tsv.zip -> data/interim/filtered_assignees.parquet
 """
 
 import argparse
@@ -32,7 +32,7 @@ from tqdm import tqdm
 
 def setup_logger() -> logging.Logger:
     """Configures structured console logging."""
-    logger = logging.getLogger("02_prune_relational")
+    logger = logging.getLogger("05_prune_relational_tables")
     logger.setLevel(logging.INFO)
     if not logger.handlers:
         formatter = logging.Formatter(
@@ -74,7 +74,7 @@ def resolve_file_stream(file_path: Path) -> Tuple[object, Optional[zipfile.ZipFi
 def load_cohort_ids(cohort_ids_path: Path, logger: logging.Logger) -> Set[str]:
     """Loads cohort patent IDs into a high-speed Python set for O(1) membership lookups."""
     if not cohort_ids_path.exists():
-        raise FileNotFoundError(f"Cohort patent IDs file not found: {cohort_ids_path}. Run 01_filter_cohort.py first.")
+        raise FileNotFoundError(f"Cohort patent IDs file not found: {cohort_ids_path}. Run 04_generate_representation_overviews.py first.")
     
     logger.info(f"Loading cohort patent IDs from {cohort_ids_path}...")
     t0 = time.time()
@@ -279,7 +279,7 @@ def prune_table(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prune USPTO Relational Tables to Target Cohort")
+    parser = argparse.ArgumentParser(description="Prune USPTO Relational Tables to Final Cohort")
     parser.add_argument("--asset-dir", type=Path, default=Path("asset"))
     parser.add_argument("--interim-dir", type=Path, default=Path("data/interim"))
     parser.add_argument("--cohort-ids", type=Path, default=Path("data/interim/cohort_patent_ids.parquet"))
@@ -349,7 +349,7 @@ def main():
     ]
 
     total_start = time.time()
-    logger.info("Starting relational pruning pipeline for Fortune 500 cohort...")
+    logger.info("Starting relational pruning pipeline for final cohort...")
 
     for cfg in table_configs:
         if args.table != "all" and args.table != cfg["id"]:
