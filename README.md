@@ -317,3 +317,13 @@ This branch combines the **23 Lin (2015)** corporate renewal features from `main
 python3 src/06_engineer_lai_2026_features.py --stage 3
 python3 src/07_train_lai_comparison.py
 ```
+
+### 8.2 Correlation Check & Iterative RF Feature Pruning (`35` $\rightarrow$ `10` Features)
+- **[`src/08_feature_selection_rf.py`](src/08_feature_selection_rf.py)**:
+  1. Detects collinear feature pairs ($|r| \ge 0.70$; `10` redundant pairs including `originality_index_ipc` / `lai_originality_cpc` at `1.0000`, `cited_half_life` / `lai_tech_cycle_time` at `1.0000`, `num_backward_citations` / `num_backward_citations_us` at `0.9768`, and `maint_compat_ipc` / `abandon_compat_ipc` at `0.9067`) $\rightarrow$ [`data/processed/feature_correlation_pairs.csv`](data/processed/feature_correlation_pairs.csv).
+  2. Ranks all `35` features via 10-Fold Balanced Random Forest importance (with aggregated `industry` OHE importance = `6.37%`, followed by `abandon_compat_ipc` = `4.84%`, `maint_compat_ipc` = `4.73%`, `lai_log_duration` = `4.69%`, `approval_time` = `4.28%`) $\rightarrow$ [`data/processed/rf_feature_importance_initial.csv`](data/processed/rf_feature_importance_initial.csv).
+  3. Runs correlation-aware iterative pruning from `35` down to `10` features (`26` steps): dropping correlated duplicates through step 10 (`25` features, max $|r| = 0.6489$) maintains `0.7513` 10-Fold ROC-AUC at `27` features (and peaks at `0.7156` on `2011 -> 2012` at `31` features and `0.7044` on `2012 -> 2013` at `27` features) before declining to `0.6916` 10-Fold ROC-AUC at `10` features $\rightarrow$ [`data/processed/rf_iterative_pruning_results.csv`](data/processed/rf_iterative_pruning_results.csv).
+
+```bash
+python3 src/08_feature_selection_rf.py
+```

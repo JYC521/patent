@@ -1,0 +1,11 @@
+feature_1,feature_2,correlation,abs_correlation
+originality_index_ipc,lai_originality_cpc,0.9999998870658794,0.9999998870658794
+cited_half_life,lai_tech_cycle_time,0.9999996863728702,0.9999996863728702
+num_backward_citations,num_backward_citations_us,0.9768401251972743,0.9768401251972743
+maint_compat_ipc,abandon_compat_ipc,0.9066800466179594,0.9066800466179594
+patent_scope_ipc,patent_scope_uspc,0.8792882344887515,0.8792882344887515
+num_forward_citations_5y,lai_forward_citations,0.7287230124041897,0.7287230124041897
+generality_index_ipc,lai_generality_cpc,0.7218793860394919,0.7218793860394919
+family_size_countries,major_market_index,0.7201414187143463,0.7201414187143463
+approval_time,lai_log_duration,0.7173871275378413,0.7173871275378413
+num_claims,lai_claim_length,0.7108000985690368,0.7108000985690368
