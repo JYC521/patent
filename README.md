@@ -293,3 +293,33 @@ python3 src/04_engineer_lin_features.py
 # Step 5: Train and evaluate baseline ML models (Chang 2010, Lin 2015, Modern GBDTs)
 python3 src/05_train_baseline_models.py
 ```
+
+---
+
+## 8. Lai, Wei, & Hwang (2026) 27-Indicator Replication (`lai-2026` Branch)
+
+This branch replicates the complete, standalone **27-indicator patent value framework** of Lai, Wei, & Hwang (2026) (*Research Policy*, 55, 105512) and its Online Appendix (`doc/Identification of valuable patents*.pdf|.docx`) across the `N = 40,381` labeled Stage-3 cohort (`2011–2013`), without mixing Lin (2015) corporate-compatibility variables or HIN graph artifacts (see `hin-graph` branch for graph models).
+
+### 8.1 Pipelines & Deliverables Added
+- **[`src/09_engineer_lai_27_features.py`](src/09_engineer_lai_27_features.py)**: Full 27-indicator extraction (`14` Baseline, `4` Examination, `3` Citation-Network `cd`/`mcd`/`spnp`, `6` Claim-Text including `4` USPTO abstract-idea TF-IDF categories + CLIndex/SMOG) across `N = 40,381` patents, enforcing causal cutoff horizons (`--cutoff-years 11.5`) and maintenance/censoring leak guardrails (excluding `M*/F*/EXP*` events and capping PatEx transactions at `9.0` years prior to the `2023-06-09` archive ceiling) $\rightarrow$ `data/processed/lai_2026_27_features.parquet` (`(40381, 30)`), [`data/processed/lai_2026_27_descriptive_stats.csv`](data/processed/lai_2026_27_descriptive_stats.csv).
+- **[`src/10_train_lai_27_models.py`](src/10_train_lai_27_models.py)**: Evaluates `LogisticRegression`, `RandomForest` (`300` trees), `GradientBoosting` (`400` trees), `XGBoost` (`lr=0.05, 200 trees, max_depth=12`), and `LightGBM` (`lr=0.05, 200 trees`) using **only** the 27 Lai (2026) features under both Balanced (1:1) and Natural regimes $\rightarrow$ [`data/processed/lai_2026_only_model_results.csv`](data/processed/lai_2026_only_model_results.csv), [`data/processed/lai_2026_xgb_feature_importance.csv`](data/processed/lai_2026_xgb_feature_importance.csv).
+
+### 8.2 Lai-Only (27-Feature) Stage-3 Maintenance Benchmarks (`N = 40,381`)
+
+| Sampling Regime | Protocol | Best Classifier | Accuracy | Macro F1 | F1 (Maint.) | F1 (Aband.) | ROC-AUC |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| **Balanced (1:1)** | 10-Fold CV | RandomForest (`n=300`) | 0.5945 | **0.5788** | **0.6601** | **0.4975** | **0.6335** |
+| **Balanced (1:1)** | 10-Fold CV | LightGBM (`n=200`) | 0.5887 | 0.5725 | 0.6554 | 0.4897 | 0.6280 |
+| **Balanced (1:1)** | 10-Fold CV | XGBoost (`depth=12`) | 0.5910 | 0.5735 | 0.6598 | 0.4872 | 0.6278 |
+| **Balanced (1:1)** | 2011 $\rightarrow$ 2012 | RandomForest / XGBoost | 0.5530 / 0.5649 | 0.5393 / 0.5475 | 0.6188 / 0.6362 | 0.4598 / 0.4588 | **0.5936** / 0.5906 |
+| **Balanced (1:1)** | 2012 $\rightarrow$ 2013 | RandomForest / LightGBM | 0.5723 / 0.5642 | 0.5609 / 0.5547 | 0.6316 / 0.6197 | 0.4903 / 0.4898 | **0.5970** / 0.5930 |
+| **Natural** | 10-Fold CV | XGBoost (`depth=12`) | 0.6790 | **0.5356** | 0.7937 | **0.2776** | **0.6371** |
+| **Natural** | 10-Fold CV | RandomForest (`n=300`) | **0.6804** | 0.4932 | **0.8012** | 0.1853 | 0.6352 |
+
+*Key finding*: Using strictly patent-intrinsic Lai (2026) indicators (without Lin 2015 corporate renewal policy/industry variables) reaches **`0.6371` 10-Fold ROC-AUC** (`Natural` XGBoost) and **`0.6335` ROC-AUC / `0.5788` Macro F1** (`Balanced` RandomForest), confirming both the signal from `family_size_countries`, `final_rejections`, `family_size_us`, `forward_citations`, `mcd`, `log_duration`, `patent_examination_duration`, and `technology_cycle_time`, and the critical complementarity of firm-level portfolio compatibility (`main` / `lin-lai-35`) for corporate Year-12 renewal decisions.
+
+### 8.3 Running the Pure Lai (2026) 27-Feature Pipeline
+```bash
+python3 src/09_engineer_lai_27_features.py --cutoff-years 11.5
+python3 src/10_train_lai_27_models.py
+```
