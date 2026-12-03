@@ -293,3 +293,27 @@ python3 src/04_engineer_lin_features.py
 # Step 5: Train and evaluate baseline ML models (Chang 2010, Lin 2015, Modern GBDTs)
 python3 src/05_train_baseline_models.py
 ```
+
+---
+
+## 8. Lin (2015) + Lai et al. (2026) Combined 35-Feature Branch (`lin-lai-35`)
+
+This branch combines the **23 Lin (2015)** corporate renewal features from `main` with **12 top-ranked Lai, Wei, & Hwang (2026)** patent value indicators (*Research Policy*, 55, 105512) into a **35-feature Stage-3 dataset** (`data/processed/lin_plus_lai_features.parquet`, `(55428, 40)`), leaving `data/processed/lin_2015_features.parquet` intact and excluding all HIN graph code/artifacts (see `hin-graph` branch for graph models).
+
+### 8.1 Combined 35-Feature Extraction & Balanced Ablation
+- **[`src/06_engineer_lai_2026_features.py`](src/06_engineer_lai_2026_features.py)**: Appends 12 causal-cutoff (`--stage 3`, `11.5` years) `lai_*` indicators (`lai_spnp`, `lai_cd`, `lai_readability_smog`, `lai_readability_clindex`, `lai_abstractness_economic`, `lai_abstractness_idea`, `lai_log_duration`, `lai_originality_cpc`, `lai_generality_cpc`, `lai_tech_cycle_time`, `lai_claim_length`, `lai_forward_citations`) onto `lin_2015_features.parquet` $\rightarrow$ `data/processed/lin_plus_lai_features.parquet`.
+- **[`src/07_train_lai_comparison.py`](src/07_train_lai_comparison.py)**: Balanced-regime (1:1 training undersampling) comparison of `Lin_23` vs. `Lin_23+Lai_12` (`35` features) across `RandomForest`, `LightGBM`, and `XGBoost` $\rightarrow$ [`data/processed/model_evaluation_lai_comparison.csv`](data/processed/model_evaluation_lai_comparison.csv).
+
+| Feature Set | Model | 10-Fold Acc | 10-Fold Macro F1 | 10-Fold AUC | 2011 $\rightarrow$ 2012 AUC | 2012 $\rightarrow$ 2013 AUC |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| **Lin_23 (23)** | RandomForest | 0.6919 | **0.6742** | **0.7536** | **0.7148** | 0.7010 |
+| **Lin_23+Lai_12 (35)** | RandomForest | **0.6927** | 0.6734 | 0.7513 | 0.7091 | **0.7013** |
+| **Lin_23 (23)** | LightGBM | 0.6858 | 0.6681 | 0.7489 | **0.7097** | 0.6970 |
+| **Lin_23+Lai_12 (35)** | LightGBM | 0.6874 | 0.6691 | 0.7505 | 0.7093 | 0.6974 |
+| **Lin_23 (23)** | XGBoost | 0.6876 | 0.6688 | 0.7487 | 0.7057 | 0.6957 |
+| **Lin_23+Lai_12 (35)** | XGBoost | 0.6893 | 0.6700 | 0.7510 | 0.7098 | 0.6968 |
+
+```bash
+python3 src/06_engineer_lai_2026_features.py --stage 3
+python3 src/07_train_lai_comparison.py
+```
