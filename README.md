@@ -172,22 +172,22 @@ All 23 bibliometric feature variables from Pei-Yu Lin (2015) are extracted and s
 | | `abandon_compat_ipc` | 0.1817 | 0.1747 | 0.0000 | 0.1157 | 0.9082 | Cosine similarity between focal patent's IPC vector and abandoned patents of same firm in $t-1$ |
 | **Commercialization** | `patent_scope_ipc` | 1.9373 | 1.2318 | 1.0000 | 2.0000 | 24.0000 | Count of unique 4-digit IPC classification codes (CPC subclasses) |
 | | `patent_scope_uspc` | 1.6328 | 0.9436 | 1.0000 | 1.0000 | 14.0000 | Count of unique 3-digit main technology classes (CPC classes) |
-| **Patent Family** | `family_size_countries` | 2.2027 | 1.6843 | 1.0000 | 2.0000 | 16.0000 | Count of unique country codes in family (foreign priority/citations + US) |
-| | `family_size_applications` | 6.0126 | 16.2202 | 1.0000 | 2.0000 | 475.0000 | Total count of related filings / applications protecting the invention |
-| | `major_market_index` | 0.4898 | 0.2316 | 0.3333 | 0.3333 | 1.0000 | Proportion of filings across USPTO, EPO, and JPO ($\frac{\text{US} + \text{EP} + \text{JP}}{3.0}$) |
+| **Patent Family** | `family_size_countries` | 3.5690 | 4.2265 | 1.0000 | 2.0000 | 53.0000 | Count of unique country codes in family (BigQuery global patent family) |
+| | `family_size_applications` | 6.2841 | 12.9374 | 1.0000 | 3.0000 | 395.0000 | Total count of global patent family applications protecting invention |
+| | `major_market_index` | 0.5392 | 0.2712 | 0.3333 | 0.3333 | 1.0000 | Proportion of filings across USPTO, EPO, and JPO ($\frac{\text{US} + \text{EP} + \text{JP}}{3.0}$) |
 | **Citations** | `num_backward_citations` | 26.7263 | 60.9925 | 0.0000 | 10.0000 | 1,047.0000 | Total count of prior art citations (US backward + Foreign backward) |
 | | `num_backward_citations_us`| 21.7137 | 49.9479 | 0.0000 | 8.0000 | 937.0000 | Count of US prior art patent citations |
-| | `science_linkage_index` | 2.9089 | 11.9204 | 0.0000 | 0.0000 | 311.0000 | Count of non-patent literature / other references cited |
+| | `science_linkage_index` | 10.1726 | 29.3440 | 0.0000 | 2.0000 | 742.0000 | Count of non-patent literature (NPL) references cited |
 | | `num_forward_citations_5y` | 4.0958 | 9.9177 | 0.0000 | 1.0000 | 661.0000 | Count of forward citations received within 5 years of grant date |
-| **Defensiveness** | `num_claims` | 3.2449 | 2.1249 | 1.0000 | 3.0000 | 63.0000 | Total number of claims from patent document statistics |
-| | `num_independent_claims` | 1.0399 | 0.5747 | 1.0000 | 1.0000 | 33.0000 | Number of independent claims ($\text{total claims} - \text{dependent claims}$) |
+| **Defensiveness** | `num_claims` | 20.0922 | 10.5847 | 1.0000 | 20.0000 | 222.0000 | Total number of claims ($\text{independent} + \text{dependent}$) |
+| | `num_independent_claims` | 3.2449 | 2.1249 | 1.0000 | 3.0000 | 63.0000 | Number of independent claims from patent document statistics |
 | | `approval_time` | 1,297.13 | 682.38 | 96.0000 | 1,198.00 | 8,012.00 | Grant pendency lag in days ($\text{grant\_date} - \text{filing\_date}$) |
 | **Technology Type** | `originality_index_ipc` | 0.4237 | 0.2906 | 0.0000 | 0.4959 | 0.9529 | Herfindahl dispersion of backward citations across technology classes: $1 - \sum (B_c / B)^2$ |
 | | `generality_index_ipc` | 0.1728 | 0.2570 | 0.0000 | 0.0000 | 0.9083 | Herfindahl dispersion of 5-year forward citations across classes: $1 - \sum (F_c / F)^2$ |
 | | `cited_half_life` | 9.7323 | 6.4759 | 0.0000 | 8.9800 | 107.6000 | Median age of backward-cited patents ($\text{focal date} - \text{cited date}$) in years |
 | | `maint_backward_citations`| 2.1166 | 0.7694 | 0.0000 | 2.3137 | 3.0000 | Weighted survival index: $\frac{0 \cdot E_1 + 1 \cdot E_2 + 2 \cdot E_3 + 3 \cdot M}{\text{Total US Backward Citations}}$ |
-| | `cross_state_cooperation`| 1.0169 | 0.1399 | 1.0000 | 1.0000 | 6.0000 | Count of unique assignees / locations associated with the invention |
-| **Future R&D** | `internal_seq_innovation` | 0.0070 | 0.0836 | 0.0000 | 0.0000 | 1.0000 | Binary indicator (1 if continuation, divisional, or CIP; 0 otherwise) |
+| | `cross_state_cooperation`| 1.0117 | 0.1416 | 0.0000 | 1.0000 | 5.0000 | Count of unique assignees / location states associated with invention |
+| **Future R&D** | `internal_seq_innovation` | 0.2612 | 0.4393 | 0.0000 | 0.0000 | 1.0000 | Binary indicator (1 if continuation, divisional, or CIP; 0 otherwise) |
 | | `forward_self_citation_rate_5y`| 0.1622 | 0.3230 | 0.0000 | 0.0000 | 1.0000 | Proportion of 5-year forward citations originating from the same assignee |
 | | `backward_self_citation_rate` | 0.1272 | 0.2180 | 0.0000 | 0.0000 | 1.0000 | Proportion of backward citations originating from the same assignee |
 | **Industry** | `industry` | — | — | — | — | — | Categorical identifier representing the firm's industry sector (9 sectors) |
@@ -232,58 +232,58 @@ We implemented and rigorously benchmarked the traditional machine learning basel
 *Validating the variance reduction theorem of Breiman (1996), Chang (2010), and Lin (2015):*
 
 | Condition | Base Model | Bagged Model | Base Acc | Bag Acc | Acc $\Delta$ | Base AUC | Bag AUC | AUC $\Delta$ | Macro F1 $\Delta$ |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Natural** | Decision Tree | Bagging DT | 0.6396 | **0.7107** | **+0.0711** | 0.6267 | **0.7197** | **+0.0931** | +0.0377 |
-| **Natural** | Naive Bayes | Bagging NB | 0.6550 | **0.6563** | +0.0012 | 0.6301 | **0.6343** | +0.0042 | +0.0013 |
-| **Natural** | SVM (RBF) | Bagging SVM | 0.6841 | **0.6858** | +0.0017 | 0.6640 | **0.6746** | +0.0106 | -0.0280 |
-| **Balanced** | Decision Tree | Bagging DT | 0.5846 | **0.6581** | **+0.0735** | 0.6200 | **0.7103** | **+0.0904** | +0.0690 |
-| **Balanced** | Naive Bayes | Bagging NB | 0.6012 | 0.6007 | -0.0006 | 0.6302 | **0.6339** | +0.0038 | -0.0004 |
-| **Balanced** | SVM (RBF) | Bagging SVM | 0.6515 | **0.6519** | +0.0003 | 0.6733 | **0.6761** | +0.0029 | -0.0008 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Natural** | Decision Tree | Bagging DT | 0.6394 | **0.7155** | **+0.0761** | 0.6326 | **0.7346** | **+0.1020** | +0.0510 |
+| **Natural** | Naive Bayes | Bagging NB | 0.6493 | 0.6476 | -0.0017 | 0.6392 | **0.6416** | +0.0025 | -0.0005 |
+| **Natural** | SVM (RBF) | Bagging SVM | 0.6935 | 0.6906 | -0.0029 | 0.6892 | **0.7000** | +0.0108 | -0.0363 |
+| **Balanced** | Decision Tree | Bagging DT | 0.5986 | **0.6715** | **+0.0729** | 0.6346 | **0.7282** | **+0.0936** | +0.0698 |
+| **Balanced** | Naive Bayes | Bagging NB | 0.5891 | 0.5886 | -0.0005 | 0.6389 | **0.6415** | +0.0026 | -0.0005 |
+| **Balanced** | SVM (RBF) | Bagging SVM | 0.6570 | **0.6591** | +0.0021 | 0.6963 | **0.6993** | +0.0029 | +0.0026 |
 
 > [!NOTE]
-> Bagging an unstable base learner like C4.5 Decision Tree yields an extraordinary boost in performance (+7.11% accuracy, +0.0931 ROC-AUC), perfectly replicating Chang (2010). For stable classifiers (Gaussian NB), bagging provides modest variance reduction.
+> Bagging an unstable base learner like C4.5 Decision Tree yields an extraordinary boost in performance (+7.61% accuracy, +0.1020 ROC-AUC), perfectly replicating Chang (2010). For stable classifiers (Gaussian NB), bagging provides modest variance reduction.
 
 #### Table 2: Natural vs. Balanced Sampling (Protocol A: 10-Fold CV)
 *Trade-off analysis: Overcoming majority class bias to identify Abandoned Patents (Class 0):*
 
 | Model | Regime | Accuracy | Macro F1 | Recall (Abandon) | Precision (Abandon) | Recall (Maintain) | ROC-AUC |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **DecisionTree** | Natural | 0.6396 | 0.5964 | 0.4671 | 0.4620 | 0.7264 | 0.6267 |
-| | Balanced | 0.5846 | 0.5698 | **0.5971** (+13.0%) | 0.4160 | 0.5783 | 0.6200 |
-| **Bagging_DT** | Natural | 0.7107 | 0.6341 | 0.3781 | 0.6095 | 0.8780 | 0.7197 |
-| | Balanced | 0.6581 | 0.6388 | **0.6379** (+26.0%) | 0.4918 | 0.6683 | 0.7103 |
-| **NaiveBayes** | Natural | 0.6550 | 0.6141 | 0.4920 | 0.4852 | 0.7370 | 0.6301 |
-| | Balanced | 0.6012 | 0.5860 | **0.6206** (+12.9%) | 0.4353 | 0.5915 | 0.6302 |
-| **Bagging_NB** | Natural | 0.6563 | 0.6154 | 0.4931 | 0.4871 | 0.7383 | 0.6343 |
-| | Balanced | 0.6007 | 0.5856 | **0.6214** (+12.8%) | 0.4349 | 0.5902 | 0.6339 |
-| **SVM_RBF** | Natural | 0.6841 | 0.5663 | 0.2486 | 0.5684 | 0.9031 | 0.6640 |
-| | Balanced | 0.6515 | 0.6225 | **0.5596** (+31.1%) | 0.4827 | 0.6978 | 0.6733 |
-| **Bagging_SVM** | Natural | 0.6858 | 0.5384 | 0.1817 | 0.6047 | 0.9393 | 0.6746 |
-| | Balanced | 0.6519 | 0.6218 | **0.5525** (+37.1%) | 0.4826 | 0.7019 | 0.6761 |
-| **RandomForest** | Natural | **0.7186** | 0.6358 | 0.3613 | 0.6414 | 0.8983 | **0.7391** |
-| | Balanced | 0.6786 | **0.6577** | **0.6449** (+28.4%) | 0.5160 | 0.6955 | 0.7323 |
-| **LightGBM** | Natural | 0.7157 | 0.6282 | 0.3445 | 0.6401 | 0.9024 | 0.7347 |
-| | Balanced | 0.6749 | 0.6549 | **0.6484** (+30.4%) | 0.5116 | 0.6883 | 0.7305 |
-| **XGBoost** | Natural | 0.7157 | 0.6266 | 0.3399 | 0.6423 | 0.9047 | 0.7335 |
-| | Balanced | 0.6750 | 0.6545 | **0.6444** (+30.5%) | 0.5118 | 0.6904 | 0.7298 |
+| **DecisionTree** | Natural | 0.6394 | 0.5974 | 0.4728 | 0.4623 | 0.7232 | 0.6326 |
+| | Balanced | 0.5986 | 0.5837 | **0.6115** (+13.9%) | 0.4299 | 0.5921 | 0.6346 |
+| **Bagging_DT** | Natural | 0.7155 | 0.6484 | 0.4165 | 0.6099 | 0.8659 | 0.7346 |
+| | Balanced | 0.6715 | 0.6535 | **0.6628** (+24.6%) | 0.5071 | 0.6758 | 0.7282 |
+| **NaiveBayes** | Natural | 0.6493 | 0.6202 | 0.5567 | 0.4798 | 0.6959 | 0.6392 |
+| | Balanced | 0.5891 | 0.5789 | **0.6515** (+9.5%) | 0.4264 | 0.5577 | 0.6389 |
+| **Bagging_NB** | Natural | 0.6476 | 0.6198 | 0.5634 | 0.4781 | 0.6900 | 0.6416 |
+| | Balanced | 0.5886 | 0.5784 | **0.6511** (+8.8%) | 0.4260 | 0.5571 | 0.6415 |
+| **SVM_RBF** | Natural | 0.6935 | 0.5884 | 0.2843 | 0.5914 | 0.8993 | 0.6892 |
+| | Balanced | 0.6570 | 0.6368 | **0.6295** (+34.5%) | 0.4906 | 0.6708 | 0.6963 |
+| **Bagging_SVM** | Natural | 0.6906 | 0.5521 | 0.2019 | 0.6168 | 0.9364 | 0.7000 |
+| | Balanced | 0.6591 | 0.6394 | **0.6355** (+43.4%) | 0.4929 | 0.6710 | 0.6993 |
+| **RandomForest** | Natural | **0.7275** | 0.6529 | 0.3946 | 0.6541 | 0.8950 | **0.7585** |
+| | Balanced | **0.6919** | **0.6742** | **0.6854** (+29.1%) | 0.5308 | 0.6952 | **0.7536** |
+| **LightGBM** | Natural | 0.7247 | 0.6501 | 0.3930 | 0.6459 | 0.8915 | 0.7523 |
+| | Balanced | 0.6858 | 0.6681 | **0.6795** (+28.7%) | 0.5239 | 0.6890 | 0.7489 |
+| **XGBoost** | Natural | 0.7239 | 0.6490 | 0.3917 | 0.6441 | 0.8910 | 0.7527 |
+| | Balanced | 0.6876 | 0.6688 | **0.6717** (+28.0%) | 0.5262 | 0.6955 | 0.7487 |
 
 > [!IMPORTANT]
-> Under Natural distribution, models achieve high accuracy (~71%) primarily by predicting the majority class (Recall for Maintained $\approx 90\%$), but severely under-detect abandonments (Recall $\approx 18\text{–}36\%$). Balanced sampling rectifies this disparity, raising Abandonment Recall to **$64.8\%$** for modern tree ensembles with only a minor tradeoff in overall accuracy.
+> Under Natural distribution, models achieve high accuracy (~72.8%) primarily by predicting the majority class (Recall for Maintained $\approx 89\text{–}94\%$), but severely under-detect abandonments (Recall $\approx 20\text{–}42\%$). Balanced sampling rectifies this disparity, raising Abandonment Recall to **$68.5\%$** for modern tree ensembles with only a minor tradeoff in overall accuracy.
 
 #### Table 3: Traditional Baselines vs. Modern GBDTs (Balanced Regime)
 *Performance across 10-fold CV and Temporal Out-of-Year holdout splits:*
 
 | Model | Model Family | 10-Fold Acc | 10-Fold AUC | 2011 $\rightarrow$ 2012 AUC | 2012 $\rightarrow$ 2013 AUC |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **DecisionTree** | Traditional (DT) | 0.5846 | 0.6200 | 0.5616 | 0.5875 |
-| **Bagging_DT** | Chang 2010 (BagDT) | 0.6581 | 0.7103 | 0.6626 | 0.6551 |
-| **NaiveBayes** | Traditional (NB) | 0.6012 | 0.6302 | 0.6145 | 0.6380 |
-| **Bagging_NB** | Lin 2015 (BagNB) | 0.6007 | 0.6339 | 0.6200 | 0.6405 |
-| **SVM_RBF** | Traditional (SVM) | 0.6515 | 0.6733 | 0.6783 | 0.6765 |
-| **Bagging_SVM** | Chang/Lin (BagSVM) | 0.6519 | 0.6761 | 0.6755 | 0.6701 |
-| **RandomForest** | Modern Ensemble | **0.6786** | **0.7323** | 0.6849 | 0.6794 |
-| **LightGBM** | Modern GBDT | 0.6749 | 0.7305 | 0.6783 | **0.6798** |
-| **XGBoost** | Modern GBDT | 0.6750 | 0.7298 | **0.6855** | 0.6785 |
+| **DecisionTree** | Traditional (DT) | 0.5986 | 0.6346 | 0.5970 | 0.6054 |
+| **Bagging_DT** | Chang 2010 (BagDT) | 0.6715 | 0.7282 | 0.6918 | 0.6757 |
+| **NaiveBayes** | Traditional (NB) | 0.5891 | 0.6389 | 0.6391 | 0.6485 |
+| **Bagging_NB** | Lin 2015 (BagNB) | 0.5886 | 0.6415 | 0.6427 | 0.6488 |
+| **SVM_RBF** | Traditional (SVM) | 0.6570 | 0.6963 | 0.7034 | 0.6920 |
+| **Bagging_SVM** | Chang/Lin (BagSVM) | 0.6591 | 0.6993 | 0.6953 | 0.6829 |
+| **RandomForest** | Modern Ensemble | **0.6919** | **0.7536** | **0.7148** | **0.7010** |
+| **LightGBM** | Modern GBDT | 0.6858 | 0.7489 | 0.7097 | 0.6970 |
+| **XGBoost** | Modern GBDT | 0.6876 | 0.7487 | 0.7057 | 0.6957 |
 
 ---
 

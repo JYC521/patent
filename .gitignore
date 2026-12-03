@@ -43,10 +43,17 @@ asset/g_foreign_citation.tsv.zip
 asset/g_us_patent_citation.tsv.zip
 asset/patent_document_stats.csv
 asset/MaintFeeEvents_20261005.txt
+asset/g_other_reference.tsv.zip
+asset/g_rel_app_text.tsv.zip
+asset/application_data.csv.zip
+asset/transactions.csv.zip
+asset/patent_claims_fulltext.dta.zip
 data/
+data/interim/filtered_patent_claims.parquet
 
 # OS and editor metadata
 *.Zone.Identifier
+*:Zone.Identifier
 .DS_Store
 .idea/
 .vscode/

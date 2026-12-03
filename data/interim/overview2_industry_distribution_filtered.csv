@@ -1,0 +1,39 @@
+sector,industry,num_companies,total_patents,avg_patents_per_company
+Technology,Semiconductors and Other Electronic Components,7,10297,1471
+Technology,"Computers, Office Equipment",5,8209,1641.8
+Aerospace & Defense,Aerospace & Defense,10,6793,679.3
+Technology,Computer Software,2,6169,3084.5
+Technology,Information Technology Services,2,5736,2868
+Technology,Network and Other Communications Equipment,6,5002,833.67
+Technology,Internet Services and Retailing,4,3897,974.25
+Financials,Diversified Financials,2,3676,1838
+Health Care,Pharmaceuticals,9,1966,218.44
+Health Care,Medical Products and Equipment,4,1723,430.75
+Technology,Computer Peripherals,2,1456,728
+Industrials,Construction and Farm Machinery,4,1279,319.75
+Chemicals,Chemicals,6,1216,202.67
+Household Products,Household and Personal Products,4,1009,252.25
+Industrials,Industrial Machinery,4,903,225.75
+Financials,Commercial Banks,5,740,148
+Technology,"Scientific, Photographic and Control Equipment",3,738,246
+Apparel,Apparel,1,620,620
+Motor Vehicles & Parts,Motor Vehicles & Parts,8,593,74.12
+Telecommunications,Telecommunications,4,540,135
+Business Services,Financial Data Services,4,495,123.75
+Industrials,"Electronics, Electrical Equipment",2,377,188.5
+Retailing,Specialty Retailers: Apparel,1,358,358
+Financials,Insurance: Property and Casualty (Stock),1,333,333
+Energy,"Oil and Gas Equipment, Services",2,179,89.5
+Materials,Forest and Paper Products,2,118,59
+Household Products,"Toys, Sporting Goods",1,104,104
+Energy,Petroleum Refining,1,84,84
+Materials,Metals,2,70,35
+"Food, Beverages & Tobacco",Food Consumer Products,3,62,20.67
+Materials,"Packaging, Containers",2,59,29.5
+"Food, Beverages & Tobacco",Beverages,1,58,58
+Household Products,"Home Equipment, Furnishings",1,51,51
+"Food, Beverages & Tobacco",Food Production,1,41,41
+Food & Drug Stores,Food & Drug Stores,1,35,35
+Retailing,General Merchandisers,2,34,17
+Health Care,Health Care: Pharmacy and Other Services,1,25,25
+Health Care,Health Care: Insurance and Managed Care,1,10,10

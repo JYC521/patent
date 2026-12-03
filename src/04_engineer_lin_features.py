@@ -2,8 +2,10 @@
 """
 src/04_engineer_lin_features.py
 
+Reconstructed Feature Engineering Pipeline (v2)
 Extracts all 23 features across the 7 dimensions defined by Pei-Yu Lin (2015)
-for the filtered Fortune 500 patent cohort:
+for the filtered Fortune 500 patent cohort (55,428 patents; 40,381 evaluation patents),
+incorporating raw BigQuery and USPTO PatentsView bulk data assets:
 
 Dimension 1: Business Strategy (2 features)
   1. maint_compat_ipc: Cosine similarity between focal patent's IPC vector and
@@ -16,33 +18,33 @@ Dimension 2: Commercialization (2 features)
   4. patent_scope_uspc: Count of unique 3-digit main technology classes (CPC classes).
 
 Dimension 3: Patent Family & Citations (7 features)
-  5. family_size_countries: Count of unique country codes in family (foreign + US).
-  6. family_size_applications: Total count of related filings / applications.
-  7. major_market_index: Proportion of filings across USPTO, EPO, JPO (/ 3.0).
-  8. num_backward_citations: Total count of prior art citations (US + Foreign).
+  5. family_size_countries: Count of unique country codes in global family (asset/patent_family_size.csv).
+  6. family_size_applications: Total count of related filings / applications in global family (asset/patent_family_size.csv).
+  7. major_market_index: Triadic patent family coverage across USPTO, EPO, JPO (asset/patent_family_size.csv).
+  8. num_backward_citations: Total count of prior art citations (US + Foreign citations).
   9. num_backward_citations_us: Count of US backward citations.
- 10. science_linkage_index: Count of non-patent literature / other citations.
- 11. num_forward_citations_5y: Count of forward citations received within 5 years of grant.
+ 10. science_linkage_index: Exact count of Non-Patent Literature (NPL) citations (asset/g_other_reference.tsv.zip).
+ 11. num_forward_citations_5y: Count of forward citations received within 5 years of grant date.
 
 Dimension 4: Patent Defensiveness (3 features)
- 12. num_claims: Total number of claims.
- 13. num_independent_claims: Number of independent claims (total - dependent).
+ 12. num_claims: Total number of claims (pat_clm_ct + pat_dep_clm_ct from asset/patent_document_stats.csv).
+ 13. num_independent_claims: Number of independent claims (pat_clm_ct from asset/patent_document_stats.csv).
  14. approval_time: Grant pendency lag in days (patent_date - filing_date).
 
 Dimension 5: Technology Type (5 features)
  15. originality_index_ipc: Herfindahl-based dispersion of backward citations across technology classes.
  16. generality_index_ipc: Herfindahl-based dispersion of 5-year forward citations across technology classes.
- 17. cited_half_life: Median age of backward-cited patents in years.
+ 17. cited_half_life: Median age of backward-cited patents in years at grant date.
  18. maint_backward_citations: Weighted survival index (0*E1 + 1*E2 + 2*E3 + 3*M) / total_us_cited.
- 19. cross_state_cooperation: Count of unique states/countries/locations among assignees/inventors.
+ 19. cross_state_cooperation: Count of unique geographic states/locations among assignees (g_assignee + g_location).
 
 Dimension 6: Future R&D (3 features)
- 20. internal_seq_innovation: Binary indicator (1 if continuation, divisional, or CIP; 0 otherwise).
+ 20. internal_seq_innovation: Binary indicator (1 if continuation, divisional, or CIP from g_rel_app_text; 0 otherwise).
  21. forward_self_citation_rate_5y: Proportion of 5-year forward citations from the same assignee.
  22. backward_self_citation_rate: Proportion of backward citations from the same assignee.
 
 Dimension 7: Industry (1 feature)
- 23. industry: Categorical identifier of the firm's industry sector.
+ 23. industry: Categorical identifier of the firm's Fortune 500 industry sector.
 
 Output:
   - data/processed/lin_2015_features.parquet
@@ -52,6 +54,8 @@ import argparse
 import collections
 import logging
 import math
+import os
+import re
 import sys
 import time
 import zipfile
@@ -66,7 +70,7 @@ import pyarrow.parquet as pq
 
 def setup_logger() -> logging.Logger:
     """Configures structured console logging."""
-    logger = logging.getLogger("04_engineer_lin_features")
+    logger = logging.getLogger("04_engineer_lin_features_v2")
     logger.setLevel(logging.INFO)
     if not logger.handlers:
         formatter = logging.Formatter(
@@ -78,231 +82,365 @@ def setup_logger() -> logging.Logger:
     return logger
 
 
-def format_markdown_table(df: pd.DataFrame) -> str:
-    """Generates clean GitHub-flavored Markdown table from DataFrame."""
-    headers = list(df.columns)
-    lines = []
-    lines.append("| " + " | ".join(headers) + " |")
-    lines.append("| " + " | ".join(["---"] * len(headers)) + " |")
-    for _, row in df.iterrows():
-        row_str = []
-        for val in row:
-            if isinstance(val, (int, float)):
-                if isinstance(val, float):
-                    row_str.append(f"{val:,.4f}")
-                else:
-                    row_str.append(f"{val:,}")
+def resolve_file_stream(file_path: Path) -> Tuple[object, Optional[zipfile.ZipFile]]:
+    """Opens a file stream from uncompressed file or .zip archive."""
+    candidates = [
+        file_path,
+        file_path.with_suffix(""),
+        file_path.with_name(file_path.name + ".zip"),
+    ]
+    for p in candidates:
+        if p.exists():
+            if p.suffix.lower() == ".zip":
+                zf = zipfile.ZipFile(p, "r")
+                inner = [n for n in zf.namelist() if not n.startswith("__MACOSX") and not n.endswith("/")]
+                return zf.open(inner[0], "r"), zf
             else:
-                row_str.append(str(val))
-        lines.append("| " + " | ".join(row_str) + " |")
-    return "\n".join(lines)
+                return open(p, "r", encoding="utf-8", errors="replace"), None
+    raise FileNotFoundError(f"Could not locate {file_path}")
 
 
 # -----------------------------------------------------------------------------
-# Phase 1: Load Cohort & Core Relational Data
+# Phase 1: Ingest Cohort Base & Application Filing Dates (approval_time)
 # -----------------------------------------------------------------------------
-
-def load_cohort_and_relational(
+def load_cohort_and_filing_dates(
     interim_dir: Path, logger: logging.Logger
-) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    logger.info("=" * 70)
-    logger.info("PHASE 1: Loading Cohort and Intermediary Relational Tables")
-    logger.info("=" * 70)
-
-    patents_file = interim_dir / "cohort_patents.parquet"
-    logger.info(f"Loading {patents_file}...")
-    df_patents = pq.read_table(patents_file).to_pandas()
-    logger.info(f"Loaded {len(df_patents):,} cohort patents.")
-
-    assignees_file = interim_dir / "cohort_patent_assignees.parquet"
-    logger.info(f"Loading {assignees_file}...")
-    df_assignees = pq.read_table(assignees_file).to_pandas()
-
-    app_file = interim_dir / "filtered_application.parquet"
-    logger.info(f"Loading {app_file}...")
-    df_app = pq.read_table(app_file).to_pandas()
-
-    cpc_file = interim_dir / "filtered_cpc.parquet"
-    logger.info(f"Loading {cpc_file}...")
-    df_cpc = pq.read_table(cpc_file).to_pandas()
-
-    claim_file = interim_dir / "filtered_claim_stats.parquet"
-    logger.info(f"Loading {claim_file}...")
-    df_claims = pq.read_table(claim_file).to_pandas()
-
-    foreign_file = interim_dir / "filtered_foreign_citations.parquet"
-    logger.info(f"Loading {foreign_file}...")
-    df_foreign = pq.read_table(foreign_file).to_pandas()
-
-    us_file = interim_dir / "filtered_us_citations.parquet"
-    logger.info(f"Loading {us_file}...")
-    df_us = pq.read_table(us_file).to_pandas()
-
-    return df_patents, df_assignees, df_app, df_cpc, df_claims, df_foreign, df_us
-
-
-# -----------------------------------------------------------------------------
-# Phase 2: Compute Dimensions 2, 4, 7 (Commercialization, Defensiveness, Industry)
-# -----------------------------------------------------------------------------
-
-def compute_commercialization_and_defensiveness(
-    df_patents: pd.DataFrame,
-    df_cpc: pd.DataFrame,
-    df_app: pd.DataFrame,
-    df_claims: pd.DataFrame,
-    logger: logging.Logger,
 ) -> pd.DataFrame:
-    logger.info("=" * 70)
-    logger.info("PHASE 2: Computing Commercialization, Defensiveness, and Industry")
-    logger.info("=" * 70)
+    logger.info("=" * 75)
+    logger.info("PHASE 1: Loading Cohort Metadata and Computing Approval Pendency (Approval Time)")
+    logger.info("=" * 75)
 
-    # 1. CPC scopes: patent_scope_ipc (4-digit subclass), patent_scope_uspc (3-digit class)
-    logger.info("Aggregating CPC subclass & class scopes...")
-    cpc_subclass_dict = collections.defaultdict(set)
-    cpc_class_dict = collections.defaultdict(set)
-    for pid, sc, cl in zip(df_cpc["patent_id"], df_cpc["cpc_subclass"], df_cpc["cpc_class"]):
-        if pd.notna(sc):
-            cpc_subclass_dict[pid].add(sc)
-        if pd.notna(cl):
-            cpc_class_dict[pid].add(cl)
+    cohort_path = interim_dir / "cohort_patents.parquet"
+    assert cohort_path.exists(), f"Missing cohort file: {cohort_path}"
+    df_cohort = pq.read_table(cohort_path).to_pandas()
+    logger.info(f"Loaded cohort patents: {len(df_cohort):,} rows (Columns: {list(df_cohort.columns)})")
+    df_cohort["patent_id"] = df_cohort["patent_id"].astype(str)
 
-    # 2. Approval time (patent_date - filing_date in days)
-    logger.info("Computing grant pendency lag (approval_time)...")
-    app_dates = dict(zip(df_app["patent_id"], df_app["filing_date"]))
+    app_path = interim_dir / "filtered_application.parquet"
+    assert app_path.exists(), f"Missing application file: {app_path}"
+    df_app = pq.read_table(app_path, columns=["patent_id", "filing_date"]).to_pandas()
+    df_app["patent_id"] = df_app["patent_id"].astype(str)
 
-    merged = df_patents.copy()
-    merged["filing_date"] = [app_dates.get(pid, None) for pid in merged["patent_id"]]
+    # Join application filing date
+    df = pd.merge(df_cohort, df_app, on="patent_id", how="left")
+    match_rate = df["filing_date"].notna().mean() * 100.0
+    logger.info(f"Filing date join match rate: {df['filing_date'].notna().sum():,} / {len(df):,} ({match_rate:.2f}%)")
+    assert match_rate >= 99.0, f"Application filing date match rate too low: {match_rate:.2f}%"
 
-    p_dates = pd.to_datetime(merged["patent_date"], errors="coerce")
-    f_dates = pd.to_datetime(merged["filing_date"], errors="coerce")
-    approval_days = (p_dates - f_dates).dt.days.fillna(0).clip(lower=0).astype(int)
-    merged["approval_time"] = approval_days
+    # Compute approval_time in days (patent_date - filing_date)
+    p_dates = pd.to_datetime(df["patent_date"], errors="coerce")
+    f_dates = pd.to_datetime(df["filing_date"], errors="coerce")
+    df["approval_time"] = (p_dates - f_dates).dt.days
 
-    # 3. Claims & Independent claims from claims stats
-    logger.info("Merging claim counts and computing independent claims...")
-    clm_total_map = dict(zip(df_claims["patent_id"], df_claims["pat_clm_ct"]))
-    clm_dep_map = dict(zip(df_claims["patent_id"], df_claims["pat_dep_clm_ct"]))
+    # Impute missing approval_time with median by grant year
+    med_app = df.groupby("grant_year")["approval_time"].transform("median")
+    df["approval_time"] = df["approval_time"].fillna(med_app).astype(int)
+    logger.info(f"Computed approval_time: min={df['approval_time'].min()}, median={df['approval_time'].median()}, max={df['approval_time'].max()}")
 
-    total_claims = []
-    indep_claims = []
-    scope_ipc = []
-    scope_uspc = []
-
-    for pid in merged["patent_id"]:
-        tot = clm_total_map.get(pid, 1)
-        tot = 1 if (pd.isna(tot) or tot is None or tot < 1) else int(tot)
-        dep = clm_dep_map.get(pid, 0)
-        dep = 0 if (pd.isna(dep) or dep is None or dep < 0) else int(dep)
-        indep = max(1, tot - dep)
-
-        total_claims.append(tot)
-        indep_claims.append(indep)
-        scope_ipc.append(max(1, len(cpc_subclass_dict.get(pid, set()))))
-        scope_uspc.append(max(1, len(cpc_class_dict.get(pid, set()))))
-
-    merged["num_claims"] = total_claims
-    merged["num_independent_claims"] = indep_claims
-    merged["patent_scope_ipc"] = scope_ipc
-    merged["patent_scope_uspc"] = scope_uspc
-
-    logger.info("Commercialization and Defensiveness features computed.")
-    return merged
+    return df
 
 
 # -----------------------------------------------------------------------------
-# Phase 3: Compute Dimension 3 (Patent Family & Foreign Citations)
+# Phase 2: Commercialization Scope & CPC Hierarchy
 # -----------------------------------------------------------------------------
+def compute_commercialization_scope(
+    df: pd.DataFrame, interim_dir: Path, logger: logging.Logger
+) -> Tuple[pd.DataFrame, Dict[str, Set[str]], Dict[str, str]]:
+    logger.info("=" * 75)
+    logger.info("PHASE 2: Computing Commercialization Scope (Scope IPC & Scope USPC)")
+    logger.info("=" * 75)
 
-def compute_family_and_foreign_citations(
-    df: pd.DataFrame,
-    df_foreign: pd.DataFrame,
-    logger: logging.Logger,
+    cpc_path = interim_dir / "filtered_cpc.parquet"
+    assert cpc_path.exists(), f"Missing CPC table: {cpc_path}"
+    df_cpc = pq.read_table(cpc_path).to_pandas()
+    df_cpc["patent_id"] = df_cpc["patent_id"].astype(str)
+    logger.info(f"Loaded filtered CPC records: {len(df_cpc):,} rows")
+
+    # Scope IPC: count of unique 4-digit cpc_subclass per patent_id
+    # Scope USPC: count of unique 3-digit cpc_class per patent_id
+    cpc_agg = df_cpc.groupby("patent_id").agg(
+        patent_scope_ipc=("cpc_subclass", "nunique"),
+        patent_scope_uspc=("cpc_class", "nunique"),
+    ).reset_index()
+
+    df = pd.merge(df, cpc_agg, on="patent_id", how="left")
+    df["patent_scope_ipc"] = df["patent_scope_ipc"].fillna(1).astype(int)
+    df["patent_scope_uspc"] = df["patent_scope_uspc"].fillna(1).astype(int)
+
+    match_rate = (df["patent_scope_ipc"] > 0).mean() * 100.0
+    logger.info(f"CPC scope match rate: {len(cpc_agg):,} / {len(df):,} ({match_rate:.2f}%)")
+
+    # Build lookup dictionaries for strategic compatibility and generality
+    pid_to_ipcs = df_cpc.groupby("patent_id")["cpc_subclass"].apply(set).to_dict()
+    # Primary CPC subclass
+    first_cpc = df_cpc.drop_duplicates(subset=["patent_id"]).set_index("patent_id")["cpc_subclass"].to_dict()
+
+    return df, pid_to_ipcs, first_cpc
+
+
+# -----------------------------------------------------------------------------
+# Phase 3: Global Patent Family (BigQuery patent_family_size.csv)
+# -----------------------------------------------------------------------------
+def compute_global_patent_family(
+    df: pd.DataFrame, asset_dir: Path, interim_dir: Path, logger: logging.Logger
 ) -> pd.DataFrame:
-    logger.info("=" * 70)
-    logger.info("PHASE 3: Computing Patent Family & Foreign Citation Features")
-    logger.info("=" * 70)
+    logger.info("=" * 75)
+    logger.info("PHASE 3: Computing Global Patent Family Dimensions (BigQuery Dataset)")
+    logger.info("=" * 75)
 
-    # Clean foreign citations
-    logger.info("Aggregating foreign countries and citation applications...")
-    f_countries_map = collections.defaultdict(set)
-    f_count_map = collections.defaultdict(int)
-    f_npl_map = collections.defaultdict(int)
+    # Check cached or raw file
+    cache_path = interim_dir / "filtered_family_size.parquet"
+    raw_csv = asset_dir / "patent_family_size.csv"
 
-    for pid, ctry, cat in zip(
-        df_foreign["patent_id"], df_foreign["citation_country"], df_foreign["citation_category"]
-    ):
-        if pd.isna(pid):
-            continue
-        f_count_map[pid] += 1
-        if pd.notna(ctry):
-            c_str = str(ctry).strip().upper()
-            if len(c_str) == 2:
-                f_countries_map[pid].add(c_str)
-        if pd.notna(cat) and str(cat).strip().lower() == "cited by other":
-            f_npl_map[pid] += 1
+    if cache_path.exists():
+        logger.info(f"Loading cached family size from {cache_path}...")
+        df_fam = pq.read_table(cache_path).to_pandas()
+    else:
+        assert raw_csv.exists(), f"Missing BigQuery family size file: {raw_csv}"
+        logger.info(f"Reading raw BigQuery family size from {raw_csv}...")
+        df_fam = pd.read_csv(raw_csv)
+        df_fam["patent_id"] = df_fam["original_input"].astype(str).str.replace(r"^US", "", regex=True).str.strip()
+        df_fam.to_parquet(cache_path, index=False)
 
-    family_countries = []
-    family_apps = []
-    major_market = []
-    foreign_counts = []
-    npl_foreigns = []
+    df_fam["patent_id"] = df_fam["patent_id"].astype(str)
 
-    for pid in df["patent_id"]:
-        c_set = f_countries_map.get(pid, set())
-        cnt = f_count_map.get(pid, 0)
-        npl = f_npl_map.get(pid, 0)
+    # Assert required columns exist
+    required_cols = ["patent_id", "family_size_countries", "family_size_applications", "major_market_index"]
+    for col in required_cols:
+        assert col in df_fam.columns, f"Required column '{col}' missing from family size dataset!"
 
-        # Include US (since focal patent is a US grant)
-        all_c = c_set | {"US"}
-        has_ep = 1 if "EP" in c_set else 0
-        has_jp = 1 if "JP" in c_set else 0
-        mkt = round((1 + has_ep + has_jp) / 3.0, 4)
+    fam_subset = df_fam[required_cols].drop_duplicates(subset=["patent_id"])
 
-        family_countries.append(len(all_c))
-        family_apps.append(cnt + 1)  # foreign priority/cites + 1 for US app
-        major_market.append(mkt)
-        foreign_counts.append(cnt)
-        npl_foreigns.append(npl)
+    # Check evaluation cohort match rate (2011-2013)
+    eval_mask = ~df["is_baseline_2010"]
+    n_eval = eval_mask.sum()
+    eval_pids = set(df[eval_mask]["patent_id"])
+    matched_eval = eval_pids.intersection(set(fam_subset["patent_id"]))
+    eval_match_rate = len(matched_eval) / n_eval * 100.0
+    logger.info(f"BigQuery Family Match on Evaluation Cohort (2011-2013): {len(matched_eval):,} / {n_eval:,} ({eval_match_rate:.2f}%)")
+    assert eval_match_rate >= 99.9, f"Evaluation cohort family match rate {eval_match_rate:.2f}% is below 99.9%!"
 
-    merged = df.copy()
-    merged["family_size_countries"] = family_countries
-    merged["family_size_applications"] = family_apps
-    merged["major_market_index"] = major_market
-    merged["foreign_count"] = foreign_counts
-    merged["npl_foreign"] = npl_foreigns
+    # Merge onto cohort DataFrame
+    df = pd.merge(df, fam_subset, on="patent_id", how="left")
 
-    logger.info("Patent Family features computed.")
-    return merged
+    # Baseline 2010 patents default to standard domestic baseline (1 country, 1 application, 0.3333 Triadic)
+    df["family_size_countries"] = df["family_size_countries"].fillna(1).astype(int)
+    df["family_size_applications"] = df["family_size_applications"].fillna(1).astype(int)
+    df["major_market_index"] = df["major_market_index"].fillna(0.3333).astype(float).round(4)
+
+    logger.info(
+        f"Family Metrics (Evaluation Cohort): "
+        f"countries mean={df[eval_mask]['family_size_countries'].mean():.2f}, "
+        f"applications mean={df[eval_mask]['family_size_applications'].mean():.2f}, "
+        f"major_market_index mean={df[eval_mask]['major_market_index'].mean():.4f}"
+    )
+    return df
 
 
 # -----------------------------------------------------------------------------
-# Phase 4: Compute Dimension 1 (Business Strategy: Compatibility)
+# Phase 4: Patent Defensiveness (Claim Statistics Inversion Fix)
 # -----------------------------------------------------------------------------
+def compute_patent_defensiveness_claims(
+    df: pd.DataFrame, interim_dir: Path, logger: logging.Logger
+) -> pd.DataFrame:
+    logger.info("=" * 75)
+    logger.info("PHASE 4: Computing Patent Defensiveness (Correcting Claim Counts Inversion)")
+    logger.info("=" * 75)
 
-def compute_business_strategy_compatibility(
+    claim_path = interim_dir / "filtered_claim_stats.parquet"
+    assert claim_path.exists(), f"Missing claim stats: {claim_path}"
+    df_claims = pq.read_table(claim_path).to_pandas()
+    df_claims["patent_id"] = df_claims["pat_no"].astype(str)
+
+    # In patent_document_stats.csv:
+    # pat_clm_ct is independent claims, pat_dep_clm_ct is dependent claims
+    indep = pd.to_numeric(df_claims["pat_clm_ct"], errors="coerce").fillna(0).astype(int)
+    dep = pd.to_numeric(df_claims["pat_dep_clm_ct"], errors="coerce").fillna(0).astype(int)
+    tot = indep + dep
+
+    df_claims_clean = pd.DataFrame({
+        "patent_id": df_claims["patent_id"],
+        "num_claims": tot,
+        "num_independent_claims": indep,
+    }).drop_duplicates(subset=["patent_id"])
+
+    df = pd.merge(df, df_claims_clean, on="patent_id", how="left")
+
+    # Match rate check
+    match_rate = df["num_claims"].notna().mean() * 100.0
+    logger.info(f"Claim statistics join match rate: {df['num_claims'].notna().sum():,} / {len(df):,} ({match_rate:.2f}%)")
+
+    # Fallback to median for any unmerged
+    df["num_claims"] = df["num_claims"].fillna(df["num_claims"].median()).astype(int)
+    df["num_independent_claims"] = df["num_independent_claims"].fillna(df["num_independent_claims"].median()).astype(int)
+
+    logger.info(
+        f"Corrected Claim Statistics: "
+        f"num_claims mean={df['num_claims'].mean():.2f} (median={df['num_claims'].median()}), "
+        f"num_independent_claims mean={df['num_independent_claims'].mean():.2f} (median={df['num_independent_claims'].median()})"
+    )
+    return df
+
+
+# -----------------------------------------------------------------------------
+# Phase 5: Science Linkage (NPL from g_other_reference.tsv.zip)
+# -----------------------------------------------------------------------------
+def compute_science_linkage_npl(
+    df: pd.DataFrame, asset_dir: Path, interim_dir: Path, logger: logging.Logger
+) -> pd.DataFrame:
+    logger.info("=" * 75)
+    logger.info("PHASE 5: Computing Science Linkage Index (Non-Patent Literature References)")
+    logger.info("=" * 75)
+
+    cache_path = interim_dir / "filtered_other_reference.parquet"
+    if cache_path.exists():
+        logger.info(f"Loading cached NPL counts from {cache_path}...")
+        df_npl = pq.read_table(cache_path).to_pandas()
+    else:
+        raw_zip = asset_dir / "g_other_reference.tsv.zip"
+        assert raw_zip.exists(), f"Missing NPL reference archive: {raw_zip}"
+        logger.info(f"Streaming {raw_zip} to extract cohort NPL citation counts...")
+        cohort_pids = set(df["patent_id"])
+        t0 = time.time()
+        counts: Dict[str, int] = collections.defaultdict(int)
+        with zipfile.ZipFile(raw_zip) as z:
+            with z.open(z.namelist()[0]) as f:
+                reader = pd.read_csv(f, sep="\t", usecols=["patent_id"], chunksize=2000000, dtype=str)
+                for chunk in reader:
+                    sub = chunk[chunk["patent_id"].isin(cohort_pids)]
+                    for pid in sub["patent_id"]:
+                        counts[pid] += 1
+        logger.info(f"Streamed NPL citations in {time.time() - t0:.2f}s")
+        df_npl = pd.DataFrame(list(counts.items()), columns=["patent_id", "npl_count"])
+        df_npl.to_parquet(cache_path, index=False)
+
+    df_npl["patent_id"] = df_npl["patent_id"].astype(str)
+    df_npl.rename(columns={"npl_count": "science_linkage_index"}, inplace=True)
+
+    df = pd.merge(df, df_npl, on="patent_id", how="left")
+    df["science_linkage_index"] = df["science_linkage_index"].fillna(0).astype(int)
+
+    n_with_npl = (df["science_linkage_index"] > 0).sum()
+    logger.info(f"Science Linkage (NPL) match rate: {n_with_npl:,} / {len(df):,} ({n_with_npl/len(df)*100:.2f}%) have >= 1 NPL citation")
+    logger.info(f"science_linkage_index: mean={df['science_linkage_index'].mean():.2f}, median={df['science_linkage_index'].median()}, max={df['science_linkage_index'].max()}")
+    return df
+
+
+# -----------------------------------------------------------------------------
+# Phase 6: Geographic Cross-State Cooperation (g_assignee + g_location)
+# -----------------------------------------------------------------------------
+def compute_geographic_cooperation(
+    df: pd.DataFrame, asset_dir: Path, interim_dir: Path, logger: logging.Logger
+) -> pd.DataFrame:
+    logger.info("=" * 75)
+    logger.info("PHASE 6: Computing Geographic Cross-State Cooperation (State/Location Dispersion)")
+    logger.info("=" * 75)
+
+    cache_path = interim_dir / "filtered_cohort_assignee_locations.parquet"
+    if cache_path.exists():
+        logger.info(f"Loading cached assignee locations from {cache_path}...")
+        df_asgn_loc = pq.read_table(cache_path).to_pandas()
+    else:
+        # Load location map
+        loc_cache = interim_dir / "filtered_locations.parquet"
+        if loc_cache.exists():
+            df_loc = pq.read_table(loc_cache).to_pandas()
+        else:
+            with zipfile.ZipFile(asset_dir / "g_location_disambiguated.tsv.zip") as z:
+                with z.open(z.namelist()[0]) as f:
+                    df_loc = pd.read_csv(f, sep="\t", dtype=str)
+            df_loc.to_parquet(loc_cache, index=False)
+
+        loc_state_map = dict(zip(df_loc["location_id"], df_loc["disambig_state"].fillna(df_loc["disambig_country"])))
+
+        # Stream assignee disambiguated
+        cohort_pids = set(df["patent_id"])
+        records = []
+        with zipfile.ZipFile(asset_dir / "g_assignee_disambiguated.tsv.zip") as z:
+            with z.open(z.namelist()[0]) as f:
+                reader = pd.read_csv(f, sep="\t", usecols=["patent_id", "assignee_id", "location_id"], chunksize=500000, dtype=str)
+                for chunk in reader:
+                    sub = chunk[chunk["patent_id"].isin(cohort_pids)]
+                    if len(sub) > 0:
+                        records.append(sub)
+        df_asgn_loc = pd.concat(records)
+        df_asgn_loc["geo_state"] = df_asgn_loc["location_id"].map(loc_state_map).fillna(df_asgn_loc["location_id"])
+        df_asgn_loc.to_parquet(cache_path, index=False)
+
+    df_asgn_loc["patent_id"] = df_asgn_loc["patent_id"].astype(str)
+
+    # Count distinct geographic states/locations per patent_id
+    coop = df_asgn_loc.groupby("patent_id")["geo_state"].nunique().reset_index(name="cross_state_cooperation")
+    df = pd.merge(df, coop, on="patent_id", how="left")
+    df["cross_state_cooperation"] = df["cross_state_cooperation"].fillna(1).astype(int)
+
+    match_rate = (df["cross_state_cooperation"] > 0).mean() * 100.0
+    logger.info(f"Geographic cooperation match rate: {len(coop):,} / {len(df):,} ({match_rate:.2f}%)")
+    logger.info(f"cross_state_cooperation value counts:\n{df['cross_state_cooperation'].value_counts().head(5)}")
+    return df
+
+
+# -----------------------------------------------------------------------------
+# Phase 7: Domestic Sequential Innovation (g_rel_app_text.tsv.zip)
+# -----------------------------------------------------------------------------
+def compute_domestic_sequential_innovation(
+    df: pd.DataFrame, asset_dir: Path, interim_dir: Path, logger: logging.Logger
+) -> pd.DataFrame:
+    logger.info("=" * 75)
+    logger.info("PHASE 7: Computing Domestic Sequential Innovation (Continuations, Divisionals, CIPs)")
+    logger.info("=" * 75)
+
+    cache_path = interim_dir / "filtered_rel_app_text.parquet"
+    if cache_path.exists():
+        logger.info(f"Loading cached related application text from {cache_path}...")
+        df_rel = pq.read_table(cache_path).to_pandas()
+    else:
+        raw_zip = asset_dir / "g_rel_app_text.tsv.zip"
+        assert raw_zip.exists(), f"Missing related application text archive: {raw_zip}"
+        cohort_pids = set(df["patent_id"])
+        records = []
+        with zipfile.ZipFile(raw_zip) as z:
+            with z.open(z.namelist()[0]) as f:
+                reader = pd.read_csv(f, sep="\t", chunksize=500000, dtype=str)
+                for chunk in reader:
+                    sub = chunk[chunk["patent_id"].isin(cohort_pids)]
+                    if len(sub) > 0:
+                        records.append(sub)
+        df_rel = pd.concat(records).drop_duplicates(subset=["patent_id"])
+        df_rel.to_parquet(cache_path, index=False)
+
+    df_rel["patent_id"] = df_rel["patent_id"].astype(str)
+
+    # Academic regex for domestic sequential innovation:
+    # continuation, divisional, continuation-in-part, CIP
+    pattern = re.compile(r"\bcontinuation\b|\bdivisional\b|\bcontinuation-in-part\b|\bcip\b", re.IGNORECASE)
+    df_rel["internal_seq_innovation"] = df_rel["rel_app_text"].astype(str).str.contains(pattern).astype(int)
+
+    seq_subset = df_rel[["patent_id", "internal_seq_innovation"]]
+    df = pd.merge(df, seq_subset, on="patent_id", how="left")
+    df["internal_seq_innovation"] = df["internal_seq_innovation"].fillna(0).astype(int)
+
+    n_seq = (df["internal_seq_innovation"] == 1).sum()
+    logger.info(f"Sequential innovation count: {n_seq:,} / {len(df):,} ({n_seq/len(df)*100:.2f}%) flagged as sequential innovations")
+    return df
+
+
+# -----------------------------------------------------------------------------
+# Phase 8: Business Strategy Compatibility (maint_compat_ipc, abandon_compat_ipc)
+# -----------------------------------------------------------------------------
+def compute_strategic_compatibility(
     df: pd.DataFrame,
-    df_cpc: pd.DataFrame,
+    pid_to_ipcs: Dict[str, Set[str]],
     events_txt_path: Path,
     logger: logging.Logger,
 ) -> pd.DataFrame:
-    logger.info("=" * 70)
-    logger.info("PHASE 4: Computing Business Strategy Compatibility (maint_compat_ipc & abandon_compat_ipc)")
-    logger.info("=" * 70)
+    logger.info("=" * 75)
+    logger.info("PHASE 8: Computing Business Strategy Technological Compatibility")
+    logger.info("=" * 75)
 
-    # 1. Map patent_id to its 4-digit IPC codes (set of cpc_subclass)
-    logger.info("Mapping patent_id to IPC (CPC subclass) sets...")
-    pid_to_ipcs = collections.defaultdict(set)
-    for pid, sc in zip(df_cpc["patent_id"], df_cpc["cpc_subclass"]):
-        if pd.notna(sc):
-            pid_to_ipcs[pid].add(str(sc).strip())
-
-    # 2. Get maintenance status for all cohort patents
-    # For 2011-2013, we have label_year12
-    # For 2010 baseline patents, parse maintenance events from MaintFeeEvents_20261005.txt
-    logger.info("Determining maintenance/abandonment status for 2010 baseline patents...")
+    # Classify 2010 baseline maintenance status
     p2010_set = set(df[df["grant_year"] == "2010"]["patent_id"])
     p2010_status: Dict[str, int] = {}
-
     if events_txt_path.exists():
         t0 = time.time()
         with open(events_txt_path, "r") as f:
@@ -320,28 +458,19 @@ def compute_business_strategy_compatibility(
                             p2010_status[pid] = 1
         logger.info(f"Parsed 2010 maintenance events in {time.time() - t0:.2f}s ({len(p2010_status):,} patents classified).")
 
-    # Combine maintenance status for all cohort patents: patent_id -> 1 (maintained) or 0 (abandoned)
     all_status: Dict[str, int] = {}
     for pid, gy, lbl in zip(df["patent_id"], df["grant_year"], df["label_year12"]):
-        if gy == "2010":
+        if str(gy) == "2010":
             if pid in p2010_status:
                 all_status[pid] = p2010_status[pid]
         else:
             if pd.notna(lbl):
                 all_status[pid] = int(lbl)
 
-    # 3. For each company and year, precompute IPC frequency / weight vector for maintained (M) and abandoned (A) patents
-    # Compatibility formula: (1/m) * sum_{i=1}^m (|X intersect M_i| / (sqrt(|X|) * sqrt(|M_i|)))
-    # Notice: sum_i |X intersect M_i| / sqrt(|M_i|) = sum_{c in X} [ sum_{i: c in M_i} (1 / sqrt(|M_i|)) ]
-    # Let W_M[c] = sum_{i in M, c in M_i} (1 / sqrt(|M_i|))
-    # Then sum_i (|X intersect M_i| / sqrt(|M_i|)) = sum_{c in X} W_M[c] !
-    logger.info("Precomputing company-year IPC profile vectors...")
-    
-    # Store: (company, year, 'M') -> (count m, dict: class c -> weight)
-    # Store: (company, year, 'A') -> (count a, dict: class c -> weight)
+    # Precompute profile vectors per company and year
     profile_vectors: Dict[Tuple[str, str, str], Tuple[int, Dict[str, float]]] = {}
-
     grouped = df.groupby(["f500_company_name", "grant_year"])
+
     for (comp, yr), grp in grouped:
         m_count = 0
         a_count = 0
@@ -366,18 +495,15 @@ def compute_business_strategy_compatibility(
                 for c in ipcs:
                     w_a[c] += norm_inv
 
-        profile_vectors[(comp, yr, "M")] = (m_count, dict(w_m))
-        profile_vectors[(comp, yr, "A")] = (a_count, dict(w_a))
+        profile_vectors[(comp, str(yr), "M")] = (m_count, dict(w_m))
+        profile_vectors[(comp, str(yr), "A")] = (a_count, dict(w_a))
 
-    # 4. Compute compatibility for each focal patent against year t-1 profile
-    logger.info("Computing maint_compat_ipc and abandon_compat_ipc for all focal patents...")
+    # Compute compatibility against year t-1 profile
     maint_compat_list = []
     abandon_compat_list = []
 
     for pid, comp, gy_str in zip(df["patent_id"], df["f500_company_name"], df["grant_year"]):
-        gy = int(gy_str)
-        prev_yr = str(gy - 1)
-
+        prev_yr = str(int(gy_str) - 1)
         ipcs = pid_to_ipcs.get(pid, set())
         if not ipcs:
             maint_compat_list.append(0.0)
@@ -408,51 +534,32 @@ def compute_business_strategy_compatibility(
 
     df["maint_compat_ipc"] = maint_compat_list
     df["abandon_compat_ipc"] = abandon_compat_list
-    logger.info("Business strategy compatibility features computed.")
+    logger.info("Business strategy compatibility features successfully computed.")
     return df
 
 
 # -----------------------------------------------------------------------------
-# Phase 5: Process US Citations (Backward & Forward 5-Year Features)
+# Phase 9: Citation Velocities & Technology Types (Originality, Generality, etc.)
 # -----------------------------------------------------------------------------
-
-def resolve_file_stream(file_path: Path) -> Tuple[object, Optional[zipfile.ZipFile]]:
-    """Opens a file stream from uncompressed file or .zip archive."""
-    candidates = [
-        file_path,
-        file_path.with_suffix(""),
-        file_path.with_name(file_path.name + ".zip"),
-    ]
-    for p in candidates:
-        if p.exists():
-            if p.suffix.lower() == ".zip":
-                zf = zipfile.ZipFile(p, "r")
-                inner = [n for n in zf.namelist() if not n.startswith("__MACOSX") and not n.endswith("/")]
-                return zf.open(inner[0], "r"), zf
-            else:
-                return open(p, "r", encoding="utf-8", errors="replace"), None
-    raise FileNotFoundError(f"Could not locate {file_path}")
-
-
-def process_us_citations_and_features(
+def compute_citations_and_technology_types(
     df: pd.DataFrame,
     df_us: pd.DataFrame,
+    df_foreign: pd.DataFrame,
     events_txt_path: Path,
     g_patent_path: Path,
     g_cpc_path: Path,
     g_assignee_path: Path,
+    pid_to_first_cpc: Dict[str, str],
     logger: logging.Logger,
 ) -> pd.DataFrame:
-    logger.info("=" * 70)
-    logger.info("PHASE 5: Computing Citation Velocities & Technology Type Dimensions")
-    logger.info("=" * 70)
+    logger.info("=" * 75)
+    logger.info("PHASE 9: Computing Citation Velocities & Technology Types (Originality, Generality, Self-Citations)")
+    logger.info("=" * 75)
 
     cohort_pids = set(df["patent_id"])
     patent_date_map = dict(zip(df["patent_id"], df["patent_date"]))
     focal_assignee_map = dict(zip(df["patent_id"], df["f500_company_name"]))
 
-    # 1. Separate Backward and Forward Citations
-    logger.info("Separating backward and forward US citations...")
     df_us["patent_id"] = df_us["patent_id"].astype(str)
     df_us["citation_id"] = df_us["citation_id"].astype(str)
 
@@ -460,21 +567,18 @@ def process_us_citations_and_features(
     fwd_df = df_us[df_us["citation_id"].isin(cohort_pids)].copy()
     logger.info(f"Retained {len(bwd_df):,} backward citations and {len(fwd_df):,} forward citations.")
 
-    # 2. Precompute cited patent maintenance stages for maint_backward_citations
-    # maint_backward_citations = (0*E1 + 1*E2 + 2*E3 + 3*M) / total_us_backward
+    # 1. Maintenance status of cited US patents (maint_backward_citations)
     cited_us_pids = set(bwd_df["citation_id"].dropna().unique())
-    logger.info(f"Scanning maintenance events for {len(cited_us_pids):,} unique cited US patents...")
-    
-    # Store: pid -> score in {0, 1, 2, 3}
+    logger.info(f"Scanning maintenance events for {len(cited_us_pids):,} cited US patents...")
     cited_maint_scores: Dict[str, int] = {}
+
     if events_txt_path.exists():
         t0 = time.time()
         stage1_codes = {"M1551", "M2551", "M3551", "M170", "M173", "M183", "F170", "F173", "F273"}
         stage2_codes = {"M1552", "M2552", "M3552", "M171", "M174", "M184", "F171", "F174", "F274"}
         stage3_codes = {"M1553", "M2553", "M3553", "M172", "M175", "M185", "F172", "F175", "F275"}
-
-        # Track paid stages and expirations: pid -> (has_s1, has_s2, has_s3, is_expired)
         tracking: Dict[str, List[bool]] = {}
+
         with open(events_txt_path, "r") as f:
             for line in f:
                 parts = line.strip().split()
@@ -498,13 +602,12 @@ def process_us_citations_and_features(
                 cited_maint_scores[pid] = 3
             elif exp:
                 if not s1:
-                    cited_maint_scores[pid] = 0  # E1
+                    cited_maint_scores[pid] = 0
                 elif not s2:
-                    cited_maint_scores[pid] = 1  # E2
+                    cited_maint_scores[pid] = 1
                 else:
-                    cited_maint_scores[pid] = 2  # E3
+                    cited_maint_scores[pid] = 2
             else:
-                # Not expired; credit highest stage paid
                 if s2:
                     cited_maint_scores[pid] = 2
                 elif s1:
@@ -513,20 +616,14 @@ def process_us_citations_and_features(
                     cited_maint_scores[pid] = 0
         logger.info(f"Classified {len(cited_maint_scores):,} cited patents in {time.time() - t0:.2f}s.")
 
-    # 3. Stream g_patent to get grant dates for forward-citing patents
+    # 2. Retrieve grant dates for forward-citing patents
     citing_pids = set(fwd_df["patent_id"].dropna().unique())
-    logger.info(f"Streaming g_patent to extract grant dates for {len(citing_pids):,} forward-citing patents...")
+    logger.info(f"Retrieving grant dates for {len(citing_pids):,} forward-citing patents...")
     citing_grant_dates: Dict[str, str] = {}
-    
+
     stream, zf = resolve_file_stream(g_patent_path)
     try:
-        reader = pd.read_csv(
-            stream,
-            sep="\t",
-            usecols=["patent_id", "patent_date"],
-            chunksize=500_000,
-            dtype=str,
-        )
+        reader = pd.read_csv(stream, sep="\t", usecols=["patent_id", "patent_date"], chunksize=1000000, dtype=str)
         for chunk in reader:
             sub = chunk[chunk["patent_id"].isin(citing_pids)]
             if len(sub) > 0:
@@ -541,26 +638,20 @@ def process_us_citations_and_features(
             zf.close()
     logger.info(f"Retrieved grant dates for {len(citing_grant_dates):,} forward-citing patents.")
 
-    # 4. Stream g_cpc_current to get CPC subclasses for cited and citing patents (for Originality & Generality)
+    # 3. Stream CPC subclasses for external cited and citing patents (Originality & Generality)
     needed_cpc_pids = (cited_us_pids | citing_pids) - cohort_pids
-    logger.info(f"Streaming g_cpc_current for {len(needed_cpc_pids):,} external cited/citing patents...")
-    ext_cpc_map: Dict[str, str] = {}  # pid -> first 4-digit cpc_subclass
-    
+    logger.info(f"Retrieving CPC subclasses for {len(needed_cpc_pids):,} external patents...")
+    ext_cpc_map: Dict[str, str] = {}
+
     stream, zf = resolve_file_stream(g_cpc_path)
     try:
-        reader = pd.read_csv(
-            stream,
-            sep="\t",
-            usecols=["patent_id", "cpc_subclass"],
-            chunksize=500_000,
-            dtype=str,
-        )
+        reader = pd.read_csv(stream, sep="\t", usecols=["patent_id", "cpc_subclass"], chunksize=1000000, dtype=str)
         for chunk in reader:
             sub = chunk[chunk["patent_id"].isin(needed_cpc_pids)]
             if len(sub) > 0:
-                for pid, subclass in zip(sub["patent_id"], sub["cpc_subclass"]):
-                    if pid not in ext_cpc_map and pd.notna(subclass):
-                        ext_cpc_map[pid] = subclass
+                for pid, cpc_sub in zip(sub["patent_id"], sub["cpc_subclass"]):
+                    if pid not in ext_cpc_map and pd.notna(cpc_sub):
+                        ext_cpc_map[pid] = cpc_sub
             if len(ext_cpc_map) >= len(needed_cpc_pids):
                 break
     finally:
@@ -568,31 +659,19 @@ def process_us_citations_and_features(
             stream.close()
         if zf is not None:
             zf.close()
-    logger.info(f"Mapped {len(ext_cpc_map):,} external patents to CPC subclasses.")
-
-    # Also map cohort patents to their primary CPC subclass
-    cpc_local = pq.read_table("data/interim/filtered_cpc.parquet", columns=["patent_id", "cpc_subclass"]).to_pandas()
-    cpc_local_first = cpc_local.drop_duplicates(subset=["patent_id"]).set_index("patent_id")["cpc_subclass"].to_dict()
+    logger.info(f"Retrieved CPC classes for {len(ext_cpc_map):,} external patents.")
 
     def get_cpc_class(pid: str) -> Optional[str]:
-        if pid in cpc_local_first:
-            return cpc_local_first[pid]
+        if pid in pid_to_first_cpc:
+            return pid_to_first_cpc[pid]
         return ext_cpc_map.get(pid, None)
 
-    # 5. Stream g_assignee_disambiguated to get company names for cited & citing patents (for Self-Citation Rates)
+    # 4. Stream assignee organizations for external patents (Self-Citation Rates)
     needed_assignee_pids = (cited_us_pids | citing_pids) - cohort_pids
-    logger.info(f"Streaming g_assignee_disambiguated for {len(needed_assignee_pids):,} external patents...")
     ext_assignee_map: Dict[str, str] = {}
-    
     stream, zf = resolve_file_stream(g_assignee_path)
     try:
-        reader = pd.read_csv(
-            stream,
-            sep="\t",
-            usecols=["patent_id", "disambig_assignee_organization"],
-            chunksize=500_000,
-            dtype=str,
-        )
+        reader = pd.read_csv(stream, sep="\t", usecols=["patent_id", "disambig_assignee_organization"], chunksize=500000, dtype=str)
         for chunk in reader:
             sub = chunk[chunk["patent_id"].isin(needed_assignee_pids)]
             if len(sub) > 0:
@@ -606,15 +685,15 @@ def process_us_citations_and_features(
             stream.close()
         if zf is not None:
             zf.close()
-    logger.info(f"Mapped {len(ext_assignee_map):,} external patents to assignees.")
+    logger.info(f"Retrieved assignees for {len(ext_assignee_map):,} external patents.")
 
     def get_assignee_name(pid: str) -> Optional[str]:
         if pid in focal_assignee_map:
             return focal_assignee_map[pid].lower().strip()
         return ext_assignee_map.get(pid, None)
 
-    # 6. Backward Citation Features per Focal Patent
-    logger.info("Computing backward citation features (counts, half-life, maint index, originality, self-citation)...")
+    # 5. Compute Backward Citation Features
+    logger.info("Computing backward citation features (half-life, maint index, originality, self-citation)...")
     bwd_df["focal_date"] = bwd_df["patent_id"].map(patent_date_map)
     focal_dt = pd.to_datetime(bwd_df["focal_date"], errors="coerce")
     cited_dt = pd.to_datetime(bwd_df["citation_date"], errors="coerce")
@@ -637,26 +716,19 @@ def process_us_citations_and_features(
         for cited_id, age in cites:
             if pd.notna(age) and age >= 0:
                 ages_years.append(age)
-
-            # Maintenance score
-            maint_score_sum += cited_maint_scores.get(cited_id, 0)
-
-            # Originality IPC
             c_class = get_cpc_class(cited_id)
             if c_class:
                 cpc_counts[c_class] += 1
-
-            # Self citation
             c_assignee = get_assignee_name(cited_id)
             if c_assignee and focal_assignee and (focal_assignee in c_assignee or c_assignee in focal_assignee):
                 same_assignee_bwd += 1
+            maint_score_sum += cited_maint_scores.get(cited_id, 0)
 
         half_life = float(np.median(ages_years)) if ages_years else 0.0
         maint_idx = (maint_score_sum / n_us) if n_us > 0 else 0.0
-        self_bwd_rate = (same_assignee_bwd / n_us) if n_us > 0 else 0.0
-
         tot_cpc = sum(cpc_counts.values())
         orig = (1.0 - sum((cnt / tot_cpc) ** 2 for cnt in cpc_counts.values())) if tot_cpc > 0 else 0.0
+        self_bwd_rate = (same_assignee_bwd / n_us) if n_us > 0 else 0.0
 
         bwd_features[focal_pid] = {
             "num_backward_citations_us": n_us,
@@ -666,8 +738,8 @@ def process_us_citations_and_features(
             "backward_self_citation_rate": round(self_bwd_rate, 4),
         }
 
-    # 7. Forward 5-Year Features per Focal Patent
-    logger.info("Computing forward citation features (5y count, generality, self-citation)...")
+    # 6. Compute Forward 5-Year Citation Features
+    logger.info("Computing forward 5-year citation features (5y count, generality, forward self-citation)...")
     fwd_df["focal_date"] = fwd_df["citation_id"].map(patent_date_map)
     fwd_df["citing_date"] = fwd_df["patent_id"].map(lambda p: citing_grant_dates.get(p, patent_date_map.get(p, None)))
     focal_dt_fwd = pd.to_datetime(fwd_df["focal_date"], errors="coerce")
@@ -704,13 +776,9 @@ def process_us_citations_and_features(
             "forward_self_citation_rate_5y": round(fwd_self_rate, 4),
         }
 
-    # 8. Merge Citation Features onto Cohort DataFrame
-    logger.info("Merging citation features onto cohort DataFrame...")
-    bwd_df_feat = pd.DataFrame.from_dict(bwd_features, orient="index").reset_index()
-    bwd_df_feat.rename(columns={"index": "patent_id"}, inplace=True)
-
-    fwd_df_feat = pd.DataFrame.from_dict(fwd_features, orient="index").reset_index()
-    fwd_df_feat.rename(columns={"index": "patent_id"}, inplace=True)
+    # 7. Merge citation features onto DataFrame
+    bwd_df_feat = pd.DataFrame.from_dict(bwd_features, orient="index").reset_index().rename(columns={"index": "patent_id"})
+    fwd_df_feat = pd.DataFrame.from_dict(fwd_features, orient="index").reset_index().rename(columns={"index": "patent_id"})
 
     df = pd.merge(df, bwd_df_feat, on="patent_id", how="left")
     df = pd.merge(df, fwd_df_feat, on="patent_id", how="left")
@@ -725,227 +793,136 @@ def process_us_citations_and_features(
     df["generality_index_ipc"] = df["generality_index_ipc"].fillna(0.0).astype(float)
     df["forward_self_citation_rate_5y"] = df["forward_self_citation_rate_5y"].fillna(0.0).astype(float)
 
-    # Total backward citations = US + Foreign
+    # Total backward citations: US + Foreign
+    df_foreign["patent_id"] = df_foreign["patent_id"].astype(str)
+    foreign_counts = df_foreign.groupby("patent_id").size().reset_index(name="foreign_count")
+    df = pd.merge(df, foreign_counts, on="patent_id", how="left")
+    df["foreign_count"] = df["foreign_count"].fillna(0).astype(int)
     df["num_backward_citations"] = df["num_backward_citations_us"] + df["foreign_count"]
-    # Science linkage index = npl_foreign
-    df["science_linkage_index"] = df["npl_foreign"].fillna(0).astype(int)
+    df.drop(columns=["foreign_count"], inplace=True)
 
     logger.info("Citation velocities and technology type features successfully computed.")
     return df
 
 
 # -----------------------------------------------------------------------------
-# Phase 6: Compute Cooperation & Sequential Innovation
+# Main Execution Pipeline
 # -----------------------------------------------------------------------------
-
-def compute_cooperation_and_sequential_innovation(
-    df: pd.DataFrame,
-    df_us: pd.DataFrame,
-    df_assignees: pd.DataFrame,
-    interim_dir: Path,
-    logger: logging.Logger,
-) -> pd.DataFrame:
-    logger.info("=" * 70)
-    logger.info("PHASE 6: Computing Cross-State Cooperation & Sequential Innovation")
-    logger.info("=" * 70)
-
-    # 1. cross_state_cooperation from filtered_assignees.parquet (unique location_ids / assignees)
-    assignees_raw_file = interim_dir / "filtered_assignees.parquet"
-    if assignees_raw_file.exists():
-        logger.info(f"Reading {assignees_raw_file} for location and cooperation counts...")
-        df_asgn = pq.read_table(assignees_raw_file).to_pandas()
-        loc_agg = df_asgn.groupby("patent_id").agg(
-            cross_state_cooperation=("assignee_id", "nunique")
-        ).reset_index()
-    else:
-        loc_agg = df_assignees.groupby("patent_id").agg(
-            cross_state_cooperation=("assignee_id", "nunique")
-        ).reset_index()
-
-    df = pd.merge(df, loc_agg, on="patent_id", how="left")
-    df["cross_state_cooperation"] = df["cross_state_cooperation"].fillna(1).clip(lower=1).astype(int)
-
-    # 2. internal_seq_innovation (continuation, divisional, CIP)
-    # Detected from citations categorized as "imported from a related application"
-    logger.info("Detecting internal sequential innovation (continuation, divisional, CIP)...")
-    cohort_pids = set(df["patent_id"])
-    related_cites = df_us[
-        df_us["citation_category"].str.lower().str.contains("related application", na=False)
-    ]
-    related_pids = (set(related_cites["patent_id"]).union(set(related_cites["citation_id"]))) & cohort_pids
-
-    # Also check rule_47_flag from asset/g_application.tsv.zip
-    g_app_path = Path("asset/g_application.tsv.zip")
-    if g_app_path.exists():
-        stream, zf = resolve_file_stream(g_app_path)
-        try:
-            reader = pd.read_csv(
-                stream, sep="\t", usecols=["patent_id", "rule_47_flag"], chunksize=500_000, dtype=str
-            )
-            for chunk in reader:
-                sub = chunk[(chunk["patent_id"].isin(cohort_pids)) & (chunk["rule_47_flag"] == "1")]
-                if len(sub) > 0:
-                    for pid in sub["patent_id"]:
-                        related_pids.add(pid)
-        finally:
-            if hasattr(stream, "close"):
-                stream.close()
-            if zf is not None:
-                zf.close()
-
-    df["internal_seq_innovation"] = df["patent_id"].isin(related_pids).astype(int)
-    logger.info(f"Identified {df['internal_seq_innovation'].sum():,} sequential innovation patents.")
-
-    return df
-
-
-# -----------------------------------------------------------------------------
-# Phase 7: Assembly, Formatting, and Validation
-# -----------------------------------------------------------------------------
-
-def assemble_and_save_features(
-    df: pd.DataFrame,
-    output_path: Path,
-    logger: logging.Logger,
-) -> None:
-    logger.info("=" * 70)
-    logger.info("PHASE 7: Final Feature Assembly, Validation, and Storage")
-    logger.info("=" * 70)
-
-    # List of 23 Features across 7 Dimensions defined by Lin (2015)
-    feature_columns = [
-        # Dimension 1: Business Strategy
-        "maint_compat_ipc",
-        "abandon_compat_ipc",
-        # Dimension 2: Commercialization
-        "patent_scope_ipc",
-        "patent_scope_uspc",
-        # Dimension 3: Patent Family & Citations
-        "family_size_countries",
-        "family_size_applications",
-        "major_market_index",
-        "num_backward_citations",
-        "num_backward_citations_us",
-        "science_linkage_index",
-        "num_forward_citations_5y",
-        # Dimension 4: Patent Defensiveness
-        "num_claims",
-        "num_independent_claims",
-        "approval_time",
-        # Dimension 5: Technology Type
-        "originality_index_ipc",
-        "generality_index_ipc",
-        "cited_half_life",
-        "maint_backward_citations",
-        "cross_state_cooperation",
-        # Dimension 6: Future R&D
-        "internal_seq_innovation",
-        "forward_self_citation_rate_5y",
-        "backward_self_citation_rate",
-        # Dimension 7: Industry
-        "industry",
-    ]
-
-    id_columns = [
-        "patent_id",
-        "grant_year",
-        "f500_company_name",
-        "is_baseline_2010",
-        "label_year12",
-    ]
-
-    final_columns = id_columns + feature_columns
-    df_out = df[final_columns].copy()
-
-    # Types
-    df_out["patent_id"] = df_out["patent_id"].astype("string")
-    df_out["grant_year"] = df_out["grant_year"].astype("string")
-    df_out["f500_company_name"] = df_out["f500_company_name"].astype("string")
-    df_out["industry"] = df_out["industry"].astype("string")
-    df_out["is_baseline_2010"] = df_out["is_baseline_2010"].astype("bool")
-    df_out["label_year12"] = df_out["label_year12"].astype("Int64")
-
-    # Write output Parquet
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    arrow_table = pa.Table.from_pandas(df_out, preserve_index=False)
-    pq.write_table(arrow_table, output_path, compression="snappy")
-    logger.info(f"Saved {len(df_out):,} rows to {output_path} ({output_path.stat().st_size / (1024**2):.2f} MB)")
-
-    # Print Descriptive Statistics Table for the 23 Features
-    logger.info("Generating feature summary statistics on evaluation sample (2011-2013)...")
-    eval_df = df_out[~df_out["is_baseline_2010"]]
-
-    stats_list = []
-    numeric_feats = [col for col in feature_columns if col != "industry"]
-    for feat in numeric_feats:
-        s = eval_df[feat].dropna()
-        stats_list.append({
-            "feature": feat,
-            "mean": round(float(s.mean()), 4),
-            "std": round(float(s.std()), 4),
-            "min": round(float(s.min()), 4),
-            "median": round(float(s.median()), 4),
-            "max": round(float(s.max()), 4),
-        })
-
-    stats_df = pd.DataFrame(stats_list)
-
-    print("\n" + "=" * 80)
-    print("### LIN (2015) 23 FEATURES: DESCRIPTIVE STATISTICS (2011–2013 EVALUATION SAMPLE)")
-    print("=" * 80)
-    print(format_markdown_table(stats_df))
-    print("=" * 80 + "\n")
-
-
 def main():
-    parser = argparse.ArgumentParser(description="Extract Lin (2015) 23 features across 7 dimensions")
-    parser.add_argument("--interim-dir", type=Path, default=Path("data/interim"))
+    parser = argparse.ArgumentParser(description="Engineer Lin (2015) 23 Features Pipeline (v2)")
     parser.add_argument("--asset-dir", type=Path, default=Path("asset"))
-    parser.add_argument("--output-parquet", type=Path, default=Path("data/processed/lin_2015_features.parquet"))
+    parser.add_argument("--interim-dir", type=Path, default=Path("data/interim"))
+    parser.add_argument("--output-file", type=Path, default=Path("data/processed/lin_2015_features.parquet"))
 
     args = parser.parse_args()
     logger = setup_logger()
     t_start = time.time()
 
-    # Paths
+    logger.info("=" * 80)
+    logger.info("STARTING RECONSTRUCTED LIN (2015) FEATURE ENGINEERING PIPELINE (v2)")
+    logger.info("=" * 80)
+
+    # 1. Cohort & Approval Time
+    df = load_cohort_and_filing_dates(args.interim_dir, logger)
+
+    # 2. Commercialization Scope
+    df, pid_to_ipcs, first_cpc = compute_commercialization_scope(df, args.interim_dir, logger)
+
+    # 3. Global Patent Family (BigQuery patent_family_size.csv)
+    df = compute_global_patent_family(df, args.asset_dir, args.interim_dir, logger)
+
+    # 4. Patent Defensiveness Claims (Inversion Fix)
+    df = compute_patent_defensiveness_claims(df, args.interim_dir, logger)
+
+    # 5. Science Linkage Index (NPL citations)
+    df = compute_science_linkage_npl(df, args.asset_dir, args.interim_dir, logger)
+
+    # 6. Geographic Cross-State Cooperation (State/Location Dispersion)
+    df = compute_geographic_cooperation(df, args.asset_dir, args.interim_dir, logger)
+
+    # 7. Domestic Sequential Innovation (Continuations, Divisionals, CIPs)
+    df = compute_domestic_sequential_innovation(df, args.asset_dir, args.interim_dir, logger)
+
+    # 8. Business Strategy Compatibility
     events_txt = args.asset_dir / "MaintFeeEvents_20261005.txt"
-    g_patent = args.asset_dir / "g_patent.tsv.zip"
-    g_cpc = args.asset_dir / "g_cpc_current.tsv.zip"
-    g_assignee = args.asset_dir / "g_assignee_disambiguated.tsv.zip"
+    df = compute_strategic_compatibility(df, pid_to_ipcs, events_txt, logger)
 
-    # Phase 1: Load cohort & relational data
-    df_patents, df_assignees, df_app, df_cpc, df_claims, df_foreign, df_us = load_cohort_and_relational(
-        args.interim_dir, logger
+    # 9. Citation Velocities & Technology Types
+    df_us = pq.read_table(args.interim_dir / "filtered_us_citations.parquet").to_pandas()
+    df_foreign = pq.read_table(args.interim_dir / "filtered_foreign_citations.parquet").to_pandas()
+    g_patent_path = args.asset_dir / "g_patent.tsv.zip"
+    g_cpc_path = args.asset_dir / "g_cpc_current.tsv.zip"
+    g_assignee_path = args.asset_dir / "g_assignee_disambiguated.tsv.zip"
+
+    df = compute_citations_and_technology_types(
+        df, df_us, df_foreign, events_txt, g_patent_path, g_cpc_path, g_assignee_path, first_cpc, logger
     )
 
-    # Phase 2: Commercialization, Defensiveness, Industry
-    df = compute_commercialization_and_defensiveness(
-        df_patents, df_cpc, df_app, df_claims, logger
-    )
+    # -------------------------------------------------------------------------
+    # Schema Finalization & Verification
+    # -------------------------------------------------------------------------
+    feature_cols = [
+        # Dimension 1: Business Strategy
+        "maint_compat_ipc", "abandon_compat_ipc",
+        # Dimension 2: Commercialization
+        "patent_scope_ipc", "patent_scope_uspc",
+        # Dimension 3: Patent Family & Citations
+        "family_size_countries", "family_size_applications", "major_market_index",
+        "num_backward_citations", "num_backward_citations_us", "science_linkage_index", "num_forward_citations_5y",
+        # Dimension 4: Patent Defensiveness
+        "num_claims", "num_independent_claims", "approval_time",
+        # Dimension 5: Technology Type
+        "originality_index_ipc", "generality_index_ipc", "cited_half_life",
+        "maint_backward_citations", "cross_state_cooperation",
+        # Dimension 6: Future R&D
+        "internal_seq_innovation", "forward_self_citation_rate_5y", "backward_self_citation_rate",
+        # Dimension 7: Industry
+        "industry",
+    ]
 
-    # Phase 3: Family & Citations
-    df = compute_family_and_foreign_citations(df, df_foreign, logger)
+    meta_cols = ["patent_id", "grant_year", "f500_company_name", "is_baseline_2010", "label_year12"]
+    final_cols = meta_cols + feature_cols
 
-    # Phase 4: Business Strategy Compatibility
-    df = compute_business_strategy_compatibility(df, df_cpc, events_txt, logger)
+    for col in final_cols:
+        assert col in df.columns, f"Final column '{col}' is missing!"
 
-    # Phase 5: US Citations & Technology Type
-    df = process_us_citations_and_features(
-        df, df_us, events_txt, g_patent, g_cpc, g_assignee, logger
-    )
+    df_final = df[final_cols].copy()
 
-    # Phase 6: Cooperation & Sequential Innovation
-    df = compute_cooperation_and_sequential_innovation(
-        df, df_us, df_assignees, args.interim_dir, logger
-    )
+    # Save to data/processed/lin_2015_features.parquet
+    args.output_file.parent.mkdir(parents=True, exist_ok=True)
+    table = pa.Table.from_pandas(df_final, preserve_index=False)
+    pq.write_table(table, args.output_file, compression="snappy")
+    logger.info(f"Successfully saved {len(df_final):,} rows to {args.output_file} ({args.output_file.stat().st_size / (1024**2):.2f} MB)")
 
-    # Phase 7: Assembly and Storage
-    assemble_and_save_features(df, args.output_parquet, logger)
+    # -------------------------------------------------------------------------
+    # Evaluation Sample Statistics (N = 40,381)
+    # -------------------------------------------------------------------------
+    eval_df = df_final[~df_final["is_baseline_2010"]].copy()
+    logger.info("=" * 80)
+    logger.info("EVALUATION COHORT SUMMARY STATISTICS (N = 40,381)")
+    logger.info("=" * 80)
 
-    elapsed = time.time() - t_start
-    logger.info("-" * 60)
-    logger.info(f"Feature engineering completed in {elapsed:.2f} seconds ({elapsed / 60:.2f} minutes).")
-    logger.info("-" * 60 + "\n")
+    for col in feature_cols:
+        if col == "industry":
+            logger.info(f"  {col:<30}: Categorical ({eval_df[col].nunique()} unique industries)")
+        else:
+            s = eval_df[col]
+            logger.info(
+                f"  {col:<30}: Min={s.min():.4f} | Median={s.median():.4f} | Mean={s.mean():.4f} | Max={s.max():.4f}"
+            )
+
+    # Print specific sample row for patent 8497072
+    p8_sub = df_final[df_final["patent_id"] == "8497072"]
+    if len(p8_sub) > 0:
+        logger.info("=" * 80)
+        logger.info("RAW & COMPUTED VALUES FOR US PATENT 8,497,072:")
+        logger.info("=" * 80)
+        for col in final_cols:
+            logger.info(f"  {col:<30}: {p8_sub[col].iloc[0]}")
+
+    logger.info("=" * 80)
+    logger.info(f"PIPELINE COMPLETED SUCCESSFULLY IN {time.time() - t_start:.2f} SECONDS.")
+    logger.info("=" * 80)
 
 
 if __name__ == "__main__":

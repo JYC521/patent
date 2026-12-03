@@ -1,0 +1,62 @@
+sector,industry,num_companies,total_patents,avg_patents_per_company
+Technology,Semiconductors and Other Electronic Components,9,10324,1147.11
+Technology,"Computers, Office Equipment",5,8209,1641.8
+Aerospace & Defense,Aerospace & Defense,12,6808,567.33
+Technology,Computer Software,3,6172,2057.33
+Technology,Information Technology Services,3,5740,1913.33
+Technology,Network and Other Communications Equipment,7,5008,715.43
+Technology,Internet Services and Retailing,4,3910,977.5
+Financials,Diversified Financials,5,3708,741.6
+Health Care,Pharmaceuticals,12,1973,164.42
+Health Care,Medical Products and Equipment,6,1741,290.17
+Technology,Computer Peripherals,2,1456,728.0
+Chemicals,Chemicals,10,1287,128.7
+Industrials,Construction and Farm Machinery,5,1280,256.0
+Household Products,Household and Personal Products,5,1030,206.0
+Industrials,Industrial Machinery,6,934,155.67
+Financials,Commercial Banks,9,766,85.11
+Technology,"Scientific, Photographic and Control Equipment",3,754,251.33
+Motor Vehicles & Parts,Motor Vehicles & Parts,10,657,65.7
+Apparel,Apparel,2,621,310.5
+Telecommunications,Telecommunications,9,555,61.67
+Business Services,Financial Data Services,4,495,123.75
+Industrials,"Electronics, Electrical Equipment",3,387,129.0
+Retailing,Specialty Retailers: Apparel,2,359,179.5
+Financials,Insurance: Property and Casualty (Stock),4,344,86.0
+Energy,"Oil and Gas Equipment, Services",3,190,63.33
+Materials,Forest and Paper Products,2,118,59.0
+"Food, Beverages & Tobacco",Food Consumer Products,9,114,12.67
+Household Products,"Toys, Sporting Goods",1,104,104.0
+Energy,Petroleum Refining,5,91,18.2
+Materials,"Packaging, Containers",4,85,21.25
+Materials,Metals,2,79,39.5
+Household Products,"Home Equipment, Furnishings",2,60,30.0
+"Food, Beverages & Tobacco",Beverages,1,58,58.0
+Food & Drug Stores,Food & Drug Stores,2,50,25.0
+"Food, Beverages & Tobacco",Food Production,4,47,11.75
+Retailing,General Merchandisers,2,46,23.0
+Health Care,Health Care: Pharmacy and Other Services,3,44,14.67
+Health Care,Health Care: Insurance and Managed Care,2,26,13.0
+Energy,Utilities: Gas and Electric,6,25,4.17
+Financials,"Insurance: Life, Health (Stock)",2,17,8.5
+Wholesalers,Wholesalers: Diversified,1,15,15.0
+Media,Entertainment,1,12,12.0
+Energy,"Mining, Crude-Oil Production",4,10,2.5
+"Hotels, Restaurants & Leisure",Food Services,1,10,10.0
+Retailing,Specialty Retailers: Other,2,9,4.5
+Wholesalers,Wholesalers: Electronics and Office Equipment,5,7,1.4
+Financials,"Insurance: Life, Health (Mutual)",2,7,3.5
+Health Care,Wholesalers: Health Care,2,5,2.5
+Transportation,Railroads,2,5,2.5
+Media,"Publishing, Printing",1,5,5.0
+Financials,Securities,1,3,3.0
+"Food, Beverages & Tobacco",Tobacco,1,3,3.0
+Energy,Energy,2,2,1.0
+Energy,Pipelines,2,2,1.0
+Engineering & Construction,Engineering & Construction,1,2,2.0
+"Hotels, Restaurants & Leisure","Hotels, Casinos, Resorts",1,2,2.0
+Business Services,"Advertising, Marketing",1,1,1.0
+Business Services,Waste Management,1,1,1.0
+Financials,Insurance: Property and Casualty (Mutual),1,1,1.0
+Household Products,zMiscellaneous,1,1,1.0
+Transportation,Airlines,1,1,1.0

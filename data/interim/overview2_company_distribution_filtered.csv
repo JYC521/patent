@@ -1,0 +1,122 @@
+f500_company_name,industry,sector,2011,2012,2013,Total
+International Business Machines Corporation,Information Technology Services,Technology,1728,1994,2001,5723
+Microsoft Corporation,Computer Software,Technology,1596,1767,1954,5317
+General Electric Company,Diversified Financials,Financials,1081,1266,1308,3655
+"Apple, Inc.","Computers, Office Equipment",Technology,594,1011,1505,3110
+Hewlett-Packard Company,"Computers, Office Equipment",Technology,1040,997,1026,3063
+Google Inc.,Internet Services and Retailing,Technology,385,891,1467,2743
+"Micron Technology, Inc.",Semiconductors and Other Electronic Components,Technology,871,849,976,2696
+Qualcomm Incorporated,Network and Other Communications Equipment,Technology,633,855,1148,2636
+Texas Instruments Incorporated,Semiconductors and Other Electronic Components,Technology,771,796,705,2272
+Broadcom Corporation,Semiconductors and Other Electronic Components,Technology,661,772,727,2160
+The Boeing Company,Aerospace & Defense,Aerospace & Defense,680,659,754,2093
+Intel Corporation,Semiconductors and Other Electronic Components,Technology,548,642,702,1892
+Xerox Corporation,"Computers, Office Equipment",Technology,392,771,570,1733
+Honeywell International Inc.,Aerospace & Defense,Aerospace & Defense,526,589,533,1648
+"Medtronic, Inc.",Medical Products and Equipment,Health Care,325,369,417,1111
+Raytheon Company,Aerospace & Defense,Aerospace & Defense,298,360,389,1047
+EMC Corporation,Computer Peripherals,Technology,279,318,370,967
+Symantec Corporation,Computer Software,Technology,186,303,363,852
+The Procter & Gamble Company,Household and Personal Products,Household Products,212,284,314,810
+Yahoo! Inc.,Internet Services and Retailing,Technology,332,258,186,776
+E.I. du Pont de Nemours and Company,Chemicals,Chemicals,288,242,230,760
+United Technologies Corporation,Aerospace & Defense,Aerospace & Defense,239,289,223,751
+Avaya Inc.,Network and Other Communications Equipment,Technology,225,223,214,662
+Johnson & Johnson,Pharmaceuticals,Health Care,179,205,260,644
+"Nike, Inc.",Apparel,Apparel,170,214,236,620
+"Motorola Mobility Holdings, Inc.",Network and Other Communications Equipment,Technology,225,215,168,608
+Caterpillar Inc.,Construction and Farm Machinery,Industrials,228,175,191,594
+"Applied Materials, Inc.",Semiconductors and Other Electronic Components,Technology,204,185,204,593
+Lockheed Martin Corporation,Aerospace & Defense,Aerospace & Defense,210,190,192,592
+"Advanced Micro Devices, Inc.",Semiconductors and Other Electronic Components,Technology,170,171,224,565
+Deere & Company,Construction and Farm Machinery,Industrials,165,167,189,521
+Bank of America Corporation,Commercial Banks,Financials,70,163,263,496
+"NetApp, Inc.",Computer Peripherals,Technology,159,171,159,489
+Eastman Kodak Company,"Scientific, Photographic and Control Equipment",Technology,159,171,133,463
+"Motorola Solutions, Inc.",Network and Other Communications Equipment,Technology,94,194,148,436
+Illinois Tool Works Inc.,Industrial Machinery,Industrials,122,112,179,413
+eBay Inc.,Internet Services and Retailing,Technology,99,119,150,368
+Corning Incorporated,Network and Other Communications Equipment,Technology,116,132,114,362
+"Limited Brands, Inc.",Specialty Retailers: Apparel,Retailing,105,119,134,358
+"Allergan, Inc.",Pharmaceuticals,Health Care,106,87,144,337
+United Services Automobile Association,Insurance: Property and Casualty (Stock),Financials,95,106,132,333
+"Rockwell Collins, Inc.",Aerospace & Defense,Aerospace & Defense,97,105,122,324
+Bristol-Myers Squibb Company,Pharmaceuticals,Health Care,90,108,119,317
+Eaton Corporation,Industrial Machinery,Industrials,84,104,124,312
+Whirlpool Corporation,"Electronics, Electrical Equipment",Industrials,88,103,116,307
+Harris Corporation,Network and Other Communications Equipment,Technology,93,97,108,298
+"Agilent Technologies, Inc.","Scientific, Photographic and Control Equipment",Technology,100,94,70,264
+Visa Inc.,Financial Data Services,Business Services,58,74,125,257
+Baxter International Inc.,Medical Products and Equipment,Health Care,90,71,82,243
+Abbott Laboratories,Pharmaceuticals,Health Care,90,97,47,234
+"Becton, Dickinson and Company",Medical Products and Equipment,Health Care,70,63,96,229
+NCR Corporation,"Computers, Office Equipment",Technology,42,64,81,187
+Amgen Inc.,Pharmaceuticals,Health Care,59,54,57,170
+"CenturyLink, Inc.",Telecommunications,Telecommunications,0,52,117,169
+"Air Products & Chemicals, Inc.",Chemicals,Chemicals,36,59,71,166
+DIRECTV,Telecommunications,Telecommunications,55,40,61,156
+Eastman Chemical Company,Chemicals,Chemicals,67,38,35,140
+Stryker Corporation,Medical Products and Equipment,Health Care,42,46,52,140
+General Motors Company,Motor Vehicles & Parts,Motor Vehicles & Parts,33,43,56,132
+Colgate-Palmolive Company,Household and Personal Products,Household Products,34,39,54,127
+Comcast Corporation,Telecommunications,Telecommunications,33,41,50,124
+BorgWarner Inc.,Motor Vehicles & Parts,Motor Vehicles & Parts,36,32,53,121
+SanDisk Corporation,Semiconductors and Other Electronic Components,Technology,109,0,10,119
+Pitney Bowes Inc.,"Computers, Office Equipment",Technology,52,38,27,117
+American Express Company,Commercial Banks,Financials,34,48,33,115
+Avery Dennison Corporation,Chemicals,Chemicals,39,43,25,107
+Alliant Techsystems Inc.,Aerospace & Defense,Aerospace & Defense,23,36,48,107
+Parker-Hannifin Corporation,Industrial Machinery,Industrials,29,43,34,106
+"Mattel, Inc.","Toys, Sporting Goods",Household Products,40,46,18,104
+AGCO Corporation,Construction and Farm Machinery,Industrials,25,38,36,99
+MasterCard Incorporated,Financial Data Services,Business Services,22,39,35,96
+Lear Corporation,Motor Vehicles & Parts,Motor Vehicles & Parts,34,28,34,96
+Goodrich Corporation,Aerospace & Defense,Aerospace & Defense,25,35,34,94
+Time Warner Cable Inc.,Telecommunications,Telecommunications,21,53,18,92
+Cameron International Corporation,"Oil and Gas Equipment, Services",Energy,14,26,52,92
+"National Oilwell Varco, Inc.","Oil and Gas Equipment, Services",Energy,17,29,41,87
+Exelis Inc.,Aerospace & Defense,Aerospace & Defense,0,45,40,85
+Pfizer Inc.,Pharmaceuticals,Health Care,24,42,19,85
+ConocoPhillips,Petroleum Refining,Energy,41,17,26,84
+The Goodyear Tire & Rubber Company,Motor Vehicles & Parts,Motor Vehicles & Parts,17,24,42,83
+"Gilead Sciences, Inc.",Pharmaceuticals,Health Care,15,26,36,77
+First Data Corporation,Financial Data Services,Business Services,38,17,21,76
+TRW Automotive Holdings Corp.,Motor Vehicles & Parts,Motor Vehicles & Parts,29,25,19,73
+SPX Corporation,Industrial Machinery,Industrials,42,30,0,72
+Emerson Electric Co.,"Electronics, Electrical Equipment",Industrials,23,21,26,70
+The Western Union Company,Financial Data Services,Business Services,32,11,27,70
+International Paper Company,Forest and Paper Products,Materials,21,15,33,69
+Cummins Inc.,Construction and Farm Machinery,Industrials,20,19,26,65
+Eli Lilly and Company,Pharmaceuticals,Health Care,26,19,19,64
+The Coca-Cola Company,Beverages,"Food, Beverages & Tobacco",18,23,17,58
+The Clorox Company,Household and Personal Products,Household Products,17,16,21,54
+"L-3 Communications Holdings, Inc.",Aerospace & Defense,Aerospace & Defense,16,21,16,53
+"Stanley Black & Decker, Inc.","Home Equipment, Furnishings",Household Products,11,18,22,51
+Morgan Stanley,Commercial Banks,Financials,21,16,14,51
+"The PNC Financial Services Group, Inc.",Commercial Banks,Financials,11,11,29,51
+Weyerhaeuser Company,Forest and Paper Products,Materials,17,17,15,49
+Ford Motor Company,Motor Vehicles & Parts,Motor Vehicles & Parts,19,13,13,45
+Alcoa Inc.,Metals,Materials,16,16,12,44
+Archer-Daniels-Midland Company,Food Production,"Food, Beverages & Tobacco",16,15,10,41
+Celgene Corporation,Pharmaceuticals,Health Care,11,15,13,39
+MeadWestvaco Corporation,"Packaging, Containers",Materials,14,11,14,39
+Walgreen Co.,Food & Drug Stores,Food & Drug Stores,16,19,0,35
+Ecolab Inc.,Chemicals,Chemicals,20,12,0,32
+PACCAR Inc,Motor Vehicles & Parts,Motor Vehicles & Parts,14,0,17,31
+"PepsiCo, Inc.",Food Consumer Products,"Food, Beverages & Tobacco",0,14,16,30
+Capital One Financial Corporation,Commercial Banks,Financials,12,0,15,27
+Nucor Corporation,Metals,Materials,0,13,13,26
+"Medco Health Solutions, Inc.",Health Care: Pharmacy and Other Services,Health Care,0,12,13,25
+"Wal-Mart Stores, Inc.",General Merchandisers,Retailing,0,10,14,24
+Fannie Mae,Diversified Financials,Financials,21,0,0,21
+"General Mills, Inc.",Food Consumer Products,"Food, Beverages & Tobacco",0,0,21,21
+Sealed Air Corporation,"Packaging, Containers",Materials,0,10,10,20
+"Avon Products, Inc.",Household and Personal Products,Household Products,0,18,0,18
+Computer Sciences Corporation,Information Technology Services,Technology,13,0,0,13
+Tenneco Inc.,Motor Vehicles & Parts,Motor Vehicles & Parts,12,0,0,12
+Celanese Corporation,Chemicals,Chemicals,11,0,0,11
+Thermo Fisher Scientific Inc.,"Scientific, Photographic and Control Equipment",Technology,0,11,0,11
+Kellogg Company,Food Consumer Products,"Food, Beverages & Tobacco",11,0,0,11
+"Amazon.com, Inc.",Internet Services and Retailing,Technology,0,10,0,10
+Sears Holdings Corporation,General Merchandisers,Retailing,0,0,10,10
+Humana Inc.,Health Care: Insurance and Managed Care,Health Care,0,10,0,10
