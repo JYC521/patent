@@ -1,0 +1,42 @@
+feature,source,dimension,data_type,dynamic_at_stage3,transferability,rationale
+maint_compat_ipc,Lin_2015,Business Strategy,float,False,corporate-only,Cosine similarity to firm's t-1 maintained portfolio; relies on corporate commercialization/portfolio pruning strategy.
+abandon_compat_ipc,Lin_2015,Business Strategy,float,False,corporate-only,Cosine similarity to firm's t-1 abandoned portfolio; corporate strategic pruning signal differs for university licensing.
+patent_scope_ipc,Lin_2015,Commercialization,int,False,portable,Count of unique 4-digit CPC subclasses on patent; universal technological breadth indicator.
+patent_scope_uspc,Lin_2015,Commercialization,int,False,portable,Count of unique 3-digit CPC classes on patent; universal technological breadth indicator.
+family_size_countries,Lin_2015,Patent Family,int,False,portable,Number of distinct jurisdictions in DOCDB family; transferable though universities may file narrower geography.
+family_size_applications,Lin_2015,Patent Family,int,False,portable,Total related applications in global patent family; universal protection footprint indicator.
+major_market_index,Lin_2015,Patent Family,float,False,portable,Triadic coverage across USPTO/EPO/JPO; universal global market value proxy.
+num_backward_citations,Lin_2015,Citations,int,False,portable,Total backward citations (US + Foreign); universal prior-art reliance metric.
+num_backward_citations_us,Lin_2015,Citations,int,False,portable,Count of US backward citations; universal prior-art metric (r=0.977 with total backward citations).
+science_linkage_index,Lin_2015,Citations,int,False,portable,Count of non-patent literature (NPL) citations; highly portable (often even stronger for academic patents).
+num_forward_citations_5y,Lin_2015,Citations,int,True,portable,Forward citations received within 5 years of grant; universal technological impact indicator.
+num_claims,Lin_2015,Defensiveness,int,False,portable,Total claim count; universal legal scope/defensiveness indicator.
+num_independent_claims,Lin_2015,Defensiveness,int,False,portable,Independent claim count; universal legal breadth indicator.
+approval_time,Lin_2015,Defensiveness,int,False,portable,Grant pendency in days (patent_date - filing_date); universal examination complexity indicator.
+originality_index_ipc,Lin_2015,Technology Type,float,False,portable,LEGACY DUPLICATE (r=0.99999989 with lai_originality_cpc): accidentally computed from cpc_subclass; dropped in deduplicated set.
+generality_index_ipc,Lin_2015,Technology Type,float,True,portable,5-year forward citation HHI dispersion across CPC subclasses; universal generality metric.
+cited_half_life,Lin_2015,Technology Type,float,False,portable,LEGACY DUPLICATE (r=0.99999969 with lai_tech_cycle_time): median backward citation age in years; dropped in deduplicated set.
+maint_backward_citations,Lin_2015,Technology Type,float,False,portable,Weighted maintenance survival index of cited prior art; universal prior-art value signal.
+cross_state_cooperation,Lin_2015,Technology Type,int,False,portable,Count of unique assignee geographic locations; portable collaboration indicator.
+internal_seq_innovation,Lin_2015,Future R&D,int,False,corporate-only,Binary continuation/divisional/CIP flag; reflects corporate multi-product patent thicket & sequential R&D staging.
+forward_self_citation_rate_5y,Lin_2015,Future R&D,float,True,portable,Share of 5-year forward citations by same assignee; measures follow-on R&D continuity.
+backward_self_citation_rate,Lin_2015,Future R&D,float,False,portable,Share of backward citations to same assignee; measures cumulative internal R&D.
+industry,Lin_2015,Industry,categorical,False,corporate-only,Fortune 500 corporate industry taxonomy; not defined for universities/non-profits (mapped via IPC/CPC instead).
+lai_spnp,Lai_2026,Citation Network,float,True,portable,Main-path Search Path Node Pair (SPNP) centrality within citation network up to Stage 3 cutoff.
+lai_cd,Lai_2026,Citation Network,float,True,portable,CD disruption/consolidation index up to Stage 3 cutoff; universal innovation nature metric.
+lai_readability_smog,Lai_2026,Claim Text,float,False,portable,SMOG readability index of claims at grant; universal linguistic complexity measure.
+lai_readability_clindex,Lai_2026,Claim Text,float,False,portable,Coleman-Liau readability index of claims at grant; universal linguistic complexity measure.
+lai_abstractness_economic,Lai_2026,Claim Text,float,False,portable,Economic abstractness word-specificity score of claims at grant; universal text feature.
+lai_abstractness_idea,Lai_2026,Claim Text,float,False,portable,Idea/conceptual abstractness score of claims at grant; universal text feature.
+lai_claim_length,Lai_2026,Claim Text,int,False,portable,Total word count across patent claims; universal claim length metric.
+lai_log_duration,Lai_2026,Examination,float,True,portable,LEGACY RAW: PatEx log transaction span <= 9y excluding ^(M\d+|F\d+|EXP) (missed REM./PMF* reminders); replaced by lai_log_duration_clean.
+lai_originality_cpc,Lai_2026,Technology Type,float,False,portable,4-digit CPC subclass HHI dispersion of backward citations (6 decimals; canonical deduplicated originality).
+lai_generality_cpc,Lai_2026,Technology Type,float,True,portable,4-digit CPC subclass HHI dispersion of forward citations up to Stage 3 cutoff (11.5y).
+lai_tech_cycle_time,Lai_2026,Technology Type,float,False,portable,Median backward-citation lag in days (canonical deduplicated tech cycle time vs cited_half_life).
+lai_forward_citations,Lai_2026,Citations,int,True,portable,Forward citations received up to Stage 3 cutoff (11.5y).
+lai_log_duration_clean,Phase_A,Examination,float,True,portable,"Cleaned PatEx ln(days+1) transaction span <= 11.5y excluding all maintenance, fee, reminder (REM.), expiration, and reinstatement codes."
+compat_diff,Phase_A,Business Strategy,float,False,corporate-only,Orthogonal net portfolio alignment: maint_compat_ipc - abandon_compat_ipc.
+compat_ratio,Phase_A,Business Strategy,float,False,corporate-only,Orthogonal portfolio alignment ratio: maint_compat_ipc / (abandon_compat_ipc + 1e-6).
+post_grant_log_duration_clean,Phase_A,Examination,float,True,portable,"Orthogonal post-grant activity span in log-days: clip(lai_log_duration_clean - log1p(approval_time), 0)."
+avg_words_per_claim,Phase_A,Claim Text,float,False,portable,Orthogonal claim verbosity: lai_claim_length / (num_claims + 1e-6).
+num_backward_citations_foreign,Phase_A,Citations,int,False,portable,"Orthogonal non-US prior art count: clip(num_backward_citations - num_backward_citations_us, 0)."

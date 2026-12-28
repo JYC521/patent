@@ -51,7 +51,12 @@ asset/transactions.csv.zip
 asset/patent_claims_fulltext.dta.zip
 asset/event_codes.csv.zip
 asset/patent_bigquery_lai_features.csv
-data/
+data/*
+!data/processed/
+data/processed/*
+!data/processed/phase_a/
+data/processed/phase_a/*.parquet
+*.parquet
 data/interim/filtered_patent_claims.parquet
 
 # OS and editor metadata

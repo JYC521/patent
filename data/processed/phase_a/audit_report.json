@@ -1,0 +1,252 @@
+{
+  "duplicate_correlation_audit": {
+    "originality_index_ipc_vs_lai_originality_cpc": {
+      "pearson_r": 0.9999998870658795,
+      "abs_diff_mean": 1.5621108937371146e-05,
+      "abs_diff_median": 4.000000000004e-06,
+      "abs_diff_max": 0.026849000000000012,
+      "pct_exact_equal": 46.58131299373468,
+      "pct_within_1e_4": 99.98761793912979,
+      "missing_pct_lin": 0.0,
+      "missing_pct_lai": 0.0,
+      "root_cause": "Confirmed in src/04_engineer_lin_features.py (lines 651-737): originality_index_ipc was computed using cpc_subclass from asset/g_cpc_current.tsv.zip (rounded to 4 decimals), identical to lai_originality_cpc in src/06_engineer_lai_2026_features.py (6 decimals). No g_ipc_at_issue table exists in asset/; only CPC classes are present."
+    },
+    "cited_half_life_vs_lai_tech_cycle_time": {
+      "pearson_r": 0.9999996863728549,
+      "abs_diff_days_mean": 0.8813360862781999,
+      "abs_diff_days_median": 0.8724999999999454,
+      "abs_diff_days_max": 288.40999999999985,
+      "pct_within_2_days": 99.98761793912979,
+      "missing_pct_lin": 0.0,
+      "missing_pct_lai": 0.0,
+      "root_cause": "Pure unit conversion: cited_half_life is median backward-citation lag in years (rounded to 2 decimals), while lai_tech_cycle_time is the same median lag in days (years * 365.25, rounded to 2 decimals)."
+    },
+    "num_backward_citations_vs_us": {
+      "pearson_r": 0.9768401251972747,
+      "foreign_diff_mean": 5.012604937965875,
+      "foreign_diff_median": 1.0,
+      "foreign_diff_max": 474.0,
+      "pct_zero_foreign": 49.617394319110474,
+      "pct_nonnegative": 100.0,
+      "root_cause": "num_backward_citations = num_backward_citations_us + foreign_citations (verified 100% non-negative difference; foreign_count is orthogonal complement)."
+    }
+  },
+  "transaction_duration_audit": {
+    "n_eval_patents": 40381,
+    "n_flagged_codes_in_cohort_tx": 25,
+    "flagged_codes_missed_by_legacy_regex": [
+      {
+        "event_code": "REM.",
+        "tx_count_post_grant_11_5y": 394,
+        "description": "Maintenance Fee Reminder Mailed"
+      },
+      {
+        "event_code": "PMFP",
+        "tx_count_post_grant_11_5y": 19,
+        "description": "Petition to Accept Late Payment of Maintenance Fee Payment Filed"
+      },
+      {
+        "event_code": "PMFG",
+        "tx_count_post_grant_11_5y": 18,
+        "description": "Petition Decision - Accept Late Payment of Maintenance Fees - Granted"
+      },
+      {
+        "event_code": "MPMFG",
+        "tx_count_post_grant_11_5y": 18,
+        "description": "Mail-Petition Decision - Accept Late Payment of Maintenance Fees - Granted"
+      },
+      {
+        "event_code": "R1552",
+        "tx_count_post_grant_11_5y": 4,
+        "description": "Refund - Payment of Maintenance Fee, 8th Year, Large Entity"
+      },
+      {
+        "event_code": "EABN",
+        "tx_count_post_grant_11_5y": 1,
+        "description": "Letter of Express Abandonment Filed"
+      },
+      {
+        "event_code": "IFEE",
+        "tx_count_post_grant_11_5y": 1,
+        "description": "Issue Fee Payment Received"
+      },
+      {
+        "event_code": "VFEE",
+        "tx_count_post_grant_11_5y": 1,
+        "description": "Reverse Issue Fee"
+      },
+      {
+        "event_code": "PMFS",
+        "tx_count_post_grant_11_5y": 1,
+        "description": "Petition Decision - Accept Late Payment of Maintenance Fees - Dismissed"
+      },
+      {
+        "event_code": "MPMFS",
+        "tx_count_post_grant_11_5y": 1,
+        "description": "Mail-Petition Decision - Accept Late Payment of Maintenance Fees - Dismissed"
+      }
+    ],
+    "duration_variants": {
+      "lai_log_duration": {
+        "corr_with_Y3": -0.02673379433036198,
+        "corr_pg_log_diff_with_Y3": -0.043097569487351786,
+        "pct_negative_pg_log_diff": 3.7047126123672025,
+        "mean_by_grant_year": {
+          "2011": 7.275241653714796,
+          "2012": 7.253669441589883,
+          "2013": 7.179147425868095
+        },
+        "quantiles_pg_years_y0": {
+          "0.05": -2.4900607851414873e-15,
+          "0.25": -3.112575981426859e-16,
+          "0.5": 1.2450303925707436e-15,
+          "0.75": 1.3415468856947297,
+          "0.9": 4.54702258726899,
+          "0.95": 7.2290212183436
+        },
+        "quantiles_pg_years_y1": {
+          "0.05": -2.4900607851414873e-15,
+          "0.25": -3.112575981426859e-16,
+          "0.5": 6.225151962853718e-16,
+          "0.75": 0.7665982203969897,
+          "0.9": 3.982751540041081,
+          "0.95": 6.209445585215605
+        },
+        "spike_3.5y_pct_y0": 2.486310492822258,
+        "spike_3.5y_pct_y1": 1.9726802396992593,
+        "spike_7.5y_pct_y0": 2.138523013171526,
+        "spike_7.5y_pct_y1": 1.6600290318978674,
+        "spike_11.5y_pct_y0": 0.0,
+        "spike_11.5y_pct_y1": 0.0
+      },
+      "log_dur_unfiltered_11_5y": {
+        "corr_with_Y3": 0.18420424507964994,
+        "corr_pg_log_diff_with_Y3": 0.07898973745397435,
+        "pct_negative_pg_log_diff": 0.0,
+        "mean_by_grant_year": {
+          "2011": 8.491703442888886,
+          "2012": 8.292825860646236,
+          "2013": 8.269169141489634
+        },
+        "quantiles_pg_years_y0": {
+          "0.05": 7.054346338124567,
+          "0.25": 7.4168377823408695,
+          "0.5": 7.460643394934976,
+          "0.75": 7.496235455167697,
+          "0.9": 7.509924709103353,
+          "0.95": 7.935386721423674
+        },
+        "quantiles_pg_years_y1": {
+          "0.05": 7.252566735112943,
+          "0.25": 7.452429842573578,
+          "0.5": 7.488021902806291,
+          "0.75": 11.386721423682399,
+          "0.9": 11.463381245722113,
+          "0.95": 11.47980835044491
+        },
+        "spike_3.5y_pct_y0": 0.0,
+        "spike_3.5y_pct_y1": 0.0,
+        "spike_7.5y_pct_y0": 82.97321296433329,
+        "spike_7.5y_pct_y1": 64.97934268805598,
+        "spike_11.5y_pct_y0": 0.007399733609590054,
+        "spike_11.5y_pct_y1": 25.68206349797149
+      },
+      "lai_log_duration_clean_11_5y": {
+        "corr_with_Y3": -0.02063935033045763,
+        "corr_pg_log_diff_with_Y3": -0.03259707704114657,
+        "pct_negative_pg_log_diff": 3.6254674227978505,
+        "mean_by_grant_year": {
+          "2011": 7.3206791419039,
+          "2012": 7.268595335969859,
+          "2013": 7.180101917301332
+        },
+        "quantiles_pg_years_y0": {
+          "0.05": -2.4900607851414873e-15,
+          "0.25": -3.112575981426859e-16,
+          "0.5": 1.2450303925707436e-15,
+          "0.75": 1.4401095140314841,
+          "0.9": 4.796167008898014,
+          "0.95": 7.694455852156059
+        },
+        "quantiles_pg_years_y1": {
+          "0.05": -2.4900607851414873e-15,
+          "0.25": -3.112575981426859e-16,
+          "0.5": 9.337727944280578e-16,
+          "0.75": 0.9555099247091023,
+          "0.9": 4.407939767282685,
+          "0.95": 7.279945242984265
+        },
+        "spike_3.5y_pct_y0": 2.464111291993488,
+        "spike_3.5y_pct_y1": 1.939181896006253,
+        "spike_7.5y_pct_y0": 0.8953677667603968,
+        "spike_7.5y_pct_y1": 0.8672348978300517,
+        "spike_11.5y_pct_y0": 0.007399733609590054,
+        "spike_11.5y_pct_y1": 0.1153831838314661
+      },
+      "lai_log_duration_clean_9_0y": {
+        "corr_with_Y3": -0.022227195237486983,
+        "corr_pg_log_diff_with_Y3": -0.037097188701118326,
+        "pct_negative_pg_log_diff": 3.72452390975954,
+        "mean_by_grant_year": {
+          "2011": 7.2726810125301595,
+          "2012": 7.239234369124117,
+          "2013": 7.170733317490276
+        },
+        "quantiles_pg_years_y0": {
+          "0.05": -2.4900607851414873e-15,
+          "0.25": -3.112575981426859e-16,
+          "0.5": 9.337727944280578e-16,
+          "0.75": 1.1882272416153319,
+          "0.9": 4.125941136208075,
+          "0.95": 6.42902121834359
+        },
+        "quantiles_pg_years_y1": {
+          "0.05": -2.4900607851414873e-15,
+          "0.25": -3.112575981426859e-16,
+          "0.5": 6.225151962853718e-16,
+          "0.75": 0.7118412046543462,
+          "0.9": 3.8028747433264884,
+          "0.95": 5.793155373032157
+        },
+        "spike_3.5y_pct_y0": 2.4937102264318485,
+        "spike_3.5y_pct_y1": 1.9875683924517065,
+        "spike_7.5y_pct_y0": 0.9323664348083469,
+        "spike_7.5y_pct_y1": 0.9081773178992817,
+        "spike_11.5y_pct_y0": 0.0,
+        "spike_11.5y_pct_y1": 0.0
+      },
+      "lai_log_duration_pregrant": {
+        "corr_with_Y3": 0.0046703333525695175,
+        "corr_pg_log_diff_with_Y3": 0.009287543896813659,
+        "pct_negative_pg_log_diff": 5.373814417671677,
+        "mean_by_grant_year": {
+          "2011": 7.072536092428853,
+          "2012": 7.0165006032561115,
+          "2013": 6.955053437176303
+        },
+        "quantiles_pg_years_y0": {
+          "0.05": -0.002737850787132724,
+          "0.25": -6.225151962853718e-16,
+          "0.5": 0.0,
+          "0.75": 6.225151962853718e-16,
+          "0.9": 1.2450303925707436e-15,
+          "0.95": 1.8675455888561155e-15
+        },
+        "quantiles_pg_years_y1": {
+          "0.05": -0.002737850787130856,
+          "0.25": -6.225151962853718e-16,
+          "0.5": 0.0,
+          "0.75": 6.225151962853718e-16,
+          "0.9": 1.2450303925707436e-15,
+          "0.95": 1.2450303925707436e-15
+        },
+        "spike_3.5y_pct_y0": 0.0,
+        "spike_3.5y_pct_y1": 0.0,
+        "spike_7.5y_pct_y0": 0.014799467219180108,
+        "spike_7.5y_pct_y1": 0.02233222912867086,
+        "spike_11.5y_pct_y0": 0.0,
+        "spike_11.5y_pct_y1": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+event_code,tx_count_post_grant_11_5y,description,flagged_leakage,matched_by_legacy_regex,unique_patents,y3_maint_rate,median_days_post_grant,top40_rank
+M1552,40328,"Payment of Maintenance Fee, 8th Year, Large Entity",True,True,40297,0.6653441777425114,2725.0,1.0
+C.AD,8396,Correspondence Address Change,False,False,7290,0.6493568365888518,1003.0,2.0
+PA..,7297,Change in Power of Attorney (May Include Associate POA),False,False,6177,0.6336850760586542,1269.0,3.0
+M1553,7124,"Payment of Maintenance Fee, 12th Year, Large Entity",True,True,7124,1.0,4186.0,4.0
+EML_NTR,6836,Email Notification,False,False,5732,0.6467232299590404,1295.0,5.0
+N423,6373,Post Issue Communication - Certificate of Correction,False,False,6004,0.6420837909932527,129.0,6.0
+C.ADB,5675,Correspondence Address Change,False,False,4849,0.6449339207048458,1073.0,7.0
+P028,748,Adjustment of PTA Calculation by PTO,False,False,382,0.5574866310160428,435.0,8.0
+PET2,583,Petition Entered,False,False,517,0.6638078902229846,59.0,9.0
+M1555,487,"7.5 yr surcharge - late pmt w/in 6 mo, Large Entity",True,True,487,0.5441478439425051,2864.0,10.0
+CRFA,453,Sequence Moved to Public Database,False,False,453,0.7108167770419426,6.0,11.0
+REM.,394,Maintenance Fee Reminder Mailed,True,False,394,0.5634517766497462,2792.0,12.0
+MPTDI,346,Mail-Petition Decision - Dismissed,False,False,323,0.5867052023121387,422.0,13.0
+PTDI,346,Petition Decision - Dismissed,False,False,323,0.5867052023121387,421.0,14.0
+ELC_RVW,210,Electronic Review,False,False,182,0.7619047619047619,1081.0,15.0
+EML_NTF,208,Email Notification,False,False,187,0.7355769230769231,861.5,16.0
+PET.,192,Petition Entered,False,False,158,0.6354166666666666,592.5,17.0
+MP026,178,Mail-Record a Petition Decision of Granted for Patent Term Adjustment after Issue,False,False,177,0.7359550561797753,105.0,18.0
+P026,178,Record a Petition Decision of Granted for Patent Term Adjustment after Issue,False,False,177,0.7359550561797753,101.0,19.0
+MPEN,158,Mail Pre-Exam Notice,False,False,151,0.7658227848101266,1355.0,20.0
+OPPT,154,O.P. Petition Decision,False,False,149,0.5194805194805194,461.0,21.0
+MOPPT,154,Mail O.P. Petition Decision,False,False,149,0.5194805194805194,463.0,22.0
+PG-ISSUE,131,PG-Pub Issue Notification,False,False,131,0.8473282442748091,9.0,23.0
+L197,128,Receipt of Acknowledgment Letter,False,False,60,0.7265625,202.0,24.0
+DOCK,118,Case Docketed to Examiner in GAU,False,False,69,0.559322033898305,127.0,25.0
+CDEN,117,Post Issue Communication - Certificate of Correction Denied,False,False,109,0.6495726495726496,156.0,26.0
+PTGR,94,Petition Decision - Granted,False,False,89,0.648936170212766,1097.5,27.0
+MPTGR,94,Mail-Petition Decision - Granted,False,False,89,0.648936170212766,1100.0,28.0
+TRIALPET,92,Petition Requesting Trial,False,False,52,0.8695652173913043,2411.0,29.0
+COCM,87,Certificate of Correction Memo,False,False,86,0.735632183908046,1032.0,30.0
+SMAL,81,Applicant Has Filed a Verified Statement of Small Entity Status in Compliance with 37 CFR 1.27,False,False,81,0.7160493827160493,2516.0,31.0
+BIG.,79,ENTITY STATUS SET TO UNDISCOUNTED (INITIAL DEFAULT SETTING OR STATUS CHANGE),False,False,78,0.6075949367088608,1204.0,32.0
+M2552,78,"Payment of Maintenance Fee, 8th Yr, Small Entity",True,True,78,0.717948717948718,2737.0,33.0
+PGM/,72,Recordation of Patent Grant Mailed,False,False,69,0.6388888888888888,7.0,34.0
+L130,66,Receipt of all Acknowledgement Letters,False,False,65,0.7424242424242424,206.5,35.0
+TRIALFWD,62,Termination or Final Written Decision,False,False,42,0.7580645161290323,2650.5,36.0
+PTDE,61,Petition Decision - Denied,False,False,46,0.8032786885245902,209.0,37.0
+MPTDE,61,Mail-Petition Decision - Denied,False,False,46,0.8032786885245902,210.0,38.0
+FLRCPT.C,57,Filing Receipt - Corrected,False,False,54,0.6140350877192983,835.0,39.0
+P025,55,Record a Petition Decision of Granted for Patent Term Adjustment after Allowance,False,False,55,0.7272727272727273,449.0,40.0
+PMFP,19,Petition to Accept Late Payment of Maintenance Fee Payment Filed,True,False,18,0.7368421052631579,1589.0,
+PMFG,18,Petition Decision - Accept Late Payment of Maintenance Fees - Granted,True,False,18,0.7222222222222222,1581.5,
+MPMFG,18,Mail-Petition Decision - Accept Late Payment of Maintenance Fees - Granted,True,False,18,0.7222222222222222,1581.5,
+M2555,17,"7.5 yr surcharge - late pmt w/in 6 mo, Small Entity",True,True,17,0.5882352941176471,2911.0,
+EXP.,12,Expire Patent,True,True,12,0.8333333333333334,1487.0,
+M2553,9,"Payment of Maintenance Fee, 12th Yr, Small Entity",True,True,9,1.0,4187.0,
+M1558,9,"Surcharge, Petition to Accept Pymt After Exp, Unintentional",True,True,8,0.6666666666666666,2956.0,
+M1551,8,"Payment of Maintenance Fee, 4th Year, Large Entity",True,True,8,0.875,1459.5,
+M1554,5,"Surcharge for Late Payment, Large Entity",True,True,5,0.8,1442.0,
+R1552,4,"Refund - Payment of Maintenance Fee, 8th Year, Large Entity",True,False,4,0.0,2725.0,
+M1559,2,Payment of Maintenance Fee under 1.28(c),True,True,2,1.0,2133.5,
+EABN,1,Letter of Express Abandonment Filed,True,False,1,1.0,567.0,
+IFEE,1,Issue Fee Payment Received,True,False,1,0.0,491.0,
+VFEE,1,Reverse Issue Fee,True,False,1,0.0,491.0,
+PMFS,1,Petition Decision - Accept Late Payment of Maintenance Fees - Dismissed,True,False,1,1.0,2949.0,
+MPMFS,1,Mail-Petition Decision - Accept Late Payment of Maintenance Fees - Dismissed,True,False,1,1.0,2950.0,
