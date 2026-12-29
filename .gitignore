@@ -56,7 +56,12 @@ data/*
 data/processed/*
 !data/processed/phase_a/
 data/processed/phase_a/*.parquet
+!data/processed/phase_b/
+data/processed/phase_b/*.parquet
+data/processed/phase_b/emb_shards/
 *.parquet
+*.npy
+*.npz
 data/interim/filtered_patent_claims.parquet
 
 # OS and editor metadata

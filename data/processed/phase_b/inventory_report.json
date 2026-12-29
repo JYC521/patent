@@ -1,0 +1,1523 @@
+{
+  "compute_environment": {
+    "python_version": "3.8.10",
+    "cpu_count": 12,
+    "ram_total_gb": 7.44,
+    "ram_available_gb": 5.58,
+    "packages": {
+      "torch": {
+        "installed": true,
+        "version": "2.1.2+cpu"
+      },
+      "transformers": {
+        "installed": true,
+        "version": "4.39.3"
+      },
+      "sentence_transformers": {
+        "installed": false,
+        "error": "ModuleNotFoundError: No module named 'sentence_transformers'"
+      },
+      "sklearn": {
+        "installed": true,
+        "version": "1.3.2"
+      },
+      "lightgbm": {
+        "installed": true,
+        "version": "4.6.0"
+      },
+      "xgboost": {
+        "installed": true,
+        "version": "2.1.4"
+      },
+      "faiss": {
+        "installed": false,
+        "error": "ModuleNotFoundError: No module named 'faiss'"
+      },
+      "numpy": {
+        "installed": true,
+        "version": "1.24.4"
+      },
+      "pandas": {
+        "installed": true,
+        "version": "2.0.3"
+      },
+      "pyarrow": {
+        "installed": true,
+        "version": "17.0.0"
+      },
+      "scipy": {
+        "installed": true,
+        "version": "1.10.1"
+      }
+    },
+    "cuda_available": false,
+    "cuda_device_count": 0
+  },
+  "phase_b_signal_verification": {
+    "examiner_vs_applicant_citation_flag": {
+      "in_filtered_us_citations": true,
+      "in_raw_g_us_patent_citation": true,
+      "value_counts": {
+        "cited by applicant": 899801,
+        "cited by other": 714931,
+        "cited by examiner": 379825,
+        "imported from a related application": 272,
+        "cited by third party": 37,
+        "NULL": 8
+      }
+    },
+    "continuity_parent_child_links": {
+      "filtered_rel_app_text_exists": true,
+      "filtered_rel_app_text_columns": [
+        "patent_id",
+        "rel_app_text"
+      ],
+      "patent_bigquery_lai_features_columns": [
+        "patent_id",
+        "original_input",
+        "publication_number",
+        "family_id",
+        "focal_filing_ymd",
+        "focal_grant_ymd",
+        "inventor_team_size",
+        "inventor_harmonized_count",
+        "fam_countries_pub_0y",
+        "fam_countries_pub_2y",
+        "fam_countries_pub_3y",
+        "fam_countries_pub_5y",
+        "fam_countries_fil_0y",
+        "fam_countries_fil_2y",
+        "fam_countries_fil_3y",
+        "fam_countries_fil_5y",
+        "fam_us_apps_pub_0y",
+        "fam_us_apps_pub_2y",
+        "fam_us_apps_pub_3y",
+        "fam_us_apps_pub_5y",
+        "fam_us_grants_0y",
+        "fam_us_grants_2y",
+        "fam_us_grants_3y",
+        "fam_us_grants_5y",
+        "fam_us_apps_fil_0y",
+        "fam_us_apps_fil_2y",
+        "fam_us_apps_fil_3y",
+        "fam_us_apps_fil_5y"
+      ],
+      "application_data_columns": [
+        "application_number",
+        "filing_date",
+        "application_invention_type",
+        "examiner_full_name",
+        "examiner_art_unit",
+        "uspc_class",
+        "uspc_subclass",
+        "confirm_number",
+        "atty_docket_number",
+        "appl_status_desc",
+        "appl_status_date",
+        "file_location",
+        "file_location_date",
+        "earliest_pgpub_number",
+        "earliest_pgpub_date",
+        "wipo_pub_number",
+        "wipo_pub_date",
+        "patent_number",
+        "patent_issue_date",
+        "invention_title",
+        "small_entity_indicator",
+        "aia_first_to_file"
+      ]
+    },
+    "claim_level_structure": {
+      "filtered_patent_claims_exists": true,
+      "filtered_patent_claims_columns": [
+        "patent_id",
+        "claim_no",
+        "ind_flg",
+        "claim_txt"
+      ],
+      "raw_dta_columns": [],
+      "ind_flag_col": "ind_flg",
+      "sample_ind_flag_values": {
+        "0": 880062,
+        "1": 168514
+      },
+      "unique_patents_total": 55422
+    },
+    "title_abstract_text": {
+      "in_cohort_patents": true,
+      "cohort_columns": [
+        "patent_id",
+        "patent_date",
+        "patent_title",
+        "patent_abstract",
+        "grant_year",
+        "assignee_id",
+        "f500_company_name",
+        "industry",
+        "sector",
+        "is_baseline_2010",
+        "label_year12"
+      ]
+    },
+    "assignee_history": {
+      "cohort_assignee_col_present": true,
+      "g_assignee_disambiguated_exists": true
+    },
+    "prosecution_event_codes_sample": [
+      {
+        "event_code": "A...",
+        "count": 78664,
+        "description": "Response after Non-Final Action"
+      },
+      {
+        "event_code": "MCTNF",
+        "count": 77070,
+        "description": "Mail Non-Final Rejection"
+      },
+      {
+        "event_code": "CTNF",
+        "count": 77070,
+        "description": "Non-Final Rejection"
+      },
+      {
+        "event_code": "CTFR",
+        "count": 35244,
+        "description": "Final Rejection"
+      },
+      {
+        "event_code": "MCTFR",
+        "count": 35244,
+        "description": "Mail Final Rejection (PTOL - 326)"
+      },
+      {
+        "event_code": "ABN9",
+        "count": 27379,
+        "description": "Disposal for a RCE / CPA / R129"
+      },
+      {
+        "event_code": "RCEX",
+        "count": 27374,
+        "description": "Request for Continued Examination (RCE)"
+      },
+      {
+        "event_code": "BRCE",
+        "count": 27340,
+        "description": "Workflow - Request for RCE - Begin"
+      },
+      {
+        "event_code": "A.NE",
+        "count": 19832,
+        "description": "Response after Final Action"
+      },
+      {
+        "event_code": "N/AP",
+        "count": 7716,
+        "description": "Notice of Appeal Filed"
+      },
+      {
+        "event_code": "AP.B",
+        "count": 6239,
+        "description": "Appeal Brief Filed"
+      },
+      {
+        "event_code": "APBR",
+        "count": 5686,
+        "description": "Appeal Brief Review Complete"
+      },
+      {
+        "event_code": "PET.",
+        "count": 4953,
+        "description": "Petition Entered"
+      },
+      {
+        "event_code": "FLFEE",
+        "count": 3659,
+        "description": "Payment of additional filing fee/Preexam"
+      },
+      {
+        "event_code": "AP.C",
+        "count": 2546,
+        "description": "Request for Pre-Appeal Conference Filed"
+      },
+      {
+        "event_code": "APWD",
+        "count": 1972,
+        "description": "Appeal Awaiting PTAB Docketing"
+      },
+      {
+        "event_code": "APEA",
+        "count": 1777,
+        "description": "Examiner's Answer to Appeal Brief"
+      },
+      {
+        "event_code": "APAS",
+        "count": 1723,
+        "description": "Assignment of Appeal Number"
+      },
+      {
+        "event_code": "MPTDI",
+        "count": 1462,
+        "description": "Mail-Petition Decision - Dismissed"
+      },
+      {
+        "event_code": "PTDI",
+        "count": 1259,
+        "description": "Petition Decision - Dismissed"
+      },
+      {
+        "event_code": "MAPCR",
+        "count": 1229,
+        "description": "Mail Appeals conf. Reopen Prosec."
+      },
+      {
+        "event_code": "APCR",
+        "count": 1229,
+        "description": "Pre-Appeal Conference Decision - Reopen Prosecution"
+      },
+      {
+        "event_code": "W/OA",
+        "count": 1205,
+        "description": "Pre-Exam Office Action Withdrawn"
+      },
+      {
+        "event_code": "APBI",
+        "count": 1191,
+        "description": "Defective / Incomplete Appeal Brief Filed"
+      },
+      {
+        "event_code": "APBD",
+        "count": 1191,
+        "description": "Notice -- Defective Appeal Brief"
+      },
+      {
+        "event_code": "MPREV",
+        "count": 1097,
+        "description": "Mail-Petition to Revive Application - Granted"
+      },
+      {
+        "event_code": "APCP",
+        "count": 1055,
+        "description": "Pre-Appeal Conference Decision - Proceed to PTAB"
+      },
+      {
+        "event_code": "MAPCP",
+        "count": 1055,
+        "description": "Mail Appeals conf. Proceed to PTAB"
+      },
+      {
+        "event_code": "PET2",
+        "count": 971,
+        "description": "Petition Entered"
+      },
+      {
+        "event_code": "PREV",
+        "count": 949,
+        "description": "Petition to Revive Application - Granted"
+      },
+      {
+        "event_code": "FRCE",
+        "count": 924,
+        "description": "Workflow - Request for RCE - Finish"
+      },
+      {
+        "event_code": "MAPDR",
+        "count": 912,
+        "description": "Mail PTAB Decision on Appeal - Reversed"
+      },
+      {
+        "event_code": "MP034",
+        "count": 874,
+        "description": "Mail-Petition Decision - Granted"
+      },
+      {
+        "event_code": "P034",
+        "count": 874,
+        "description": "Petition Decision - Granted"
+      },
+      {
+        "event_code": "CRFL",
+        "count": 837,
+        "description": "CRF Disk Has Been Received by Preexam / Group / PCT"
+      },
+      {
+        "event_code": "MPTGR",
+        "count": 756,
+        "description": "Mail-Petition Decision - Granted"
+      },
+      {
+        "event_code": "MABN2",
+        "count": 665,
+        "description": "Mail Abandonment for Failure to Respond to Office Action"
+      },
+      {
+        "event_code": "PTGR",
+        "count": 619,
+        "description": "Petition Decision - Granted"
+      },
+      {
+        "event_code": "AP/A",
+        "count": 591,
+        "description": "Amendment/Argument after Notice of Appeal"
+      },
+      {
+        "event_code": "ARBP",
+        "count": 459,
+        "description": "Appeal ready for PAC review"
+      }
+    ]
+  },
+  "asset_schemas": {
+    "application_data.csv.zip": {
+      "exists": true,
+      "size_mb": 887.25,
+      "zip_inner": "application_data.csv",
+      "columns": [
+        "application_number",
+        "filing_date",
+        "application_invention_type",
+        "examiner_full_name",
+        "examiner_art_unit",
+        "uspc_class",
+        "uspc_subclass",
+        "confirm_number",
+        "atty_docket_number",
+        "appl_status_desc",
+        "appl_status_date",
+        "file_location",
+        "file_location_date",
+        "earliest_pgpub_number",
+        "earliest_pgpub_date",
+        "wipo_pub_number",
+        "wipo_pub_date",
+        "patent_number",
+        "patent_issue_date",
+        "invention_title",
+        "small_entity_indicator",
+        "aia_first_to_file"
+      ],
+      "sample": [
+        {
+          "application_number": "04453098",
+          "filing_date": "nan",
+          "application_invention_type": "nan",
+          "examiner_full_name": "LATEEF, MARVIN M",
+          "examiner_art_unit": "2106",
+          "uspc_class": "338",
+          "uspc_subclass": "254000",
+          "confirm_number": "6933",
+          "atty_docket_number": "nan",
+          "appl_status_desc": "Patented File - (Old Case Added for File Tracking Purposes)",
+          "appl_status_date": "1983-12-28",
+          "file_location": "FILE REPOSITORY (FRANCONIA)",
+          "file_location_date": "1986-04-23",
+          "earliest_pgpub_number": "nan",
+          "earliest_pgpub_date": "nan",
+          "wipo_pub_number": "nan",
+          "wipo_pub_date": "nan",
+          "patent_number": "nan",
+          "patent_issue_date": "nan",
+          "invention_title": "nan",
+          "small_entity_indicator": "UNDISCOUNTED",
+          "aia_first_to_file": "nan"
+        },
+        {
+          "application_number": "04544040",
+          "filing_date": "nan",
+          "application_invention_type": "nan",
+          "examiner_full_name": "GLUCK, RICHARD E",
+          "examiner_art_unit": "3403",
+          "uspc_class": "417",
+          "uspc_subclass": "353000",
+          "confirm_number": "9431",
+          "atty_docket_number": "nan",
+          "appl_status_desc": "Patented File - (Old Case Added for File Tracking Purposes)",
+          "appl_status_date": "1983-08-22",
+          "file_location": "FILE REPOSITORY (FRANCONIA)",
+          "file_location_date": "1999-06-10",
+          "earliest_pgpub_number": "nan",
+          "earliest_pgpub_date": "nan",
+          "wipo_pub_number": "nan",
+          "wipo_pub_date": "nan",
+          "patent_number": "nan",
+          "patent_issue_date": "nan",
+          "invention_title": "nan",
+          "small_entity_indicator": "UNDISCOUNTED",
+          "aia_first_to_file": "nan"
+        },
+        {
+          "application_number": "04577552",
+          "filing_date": "nan",
+          "application_invention_type": "nan",
+          "examiner_full_name": "LOOK, EDWARD K",
+          "examiner_art_unit": "3401",
+          "uspc_class": "060",
+          "uspc_subclass": "053000",
+          "confirm_number": "1435",
+          "atty_docket_number": "nan",
+          "appl_status_desc": "Patented File - (Old Case Added for File Tracking Purposes)",
+          "appl_status_date": "1984-02-21",
+          "file_location": "FILE REPOSITORY (FRANCONIA)",
+          "file_location_date": "2008-01-07",
+          "earliest_pgpub_number": "nan",
+          "earliest_pgpub_date": "nan",
+          "wipo_pub_number": "nan",
+          "wipo_pub_date": "nan",
+          "patent_number": "nan",
+          "patent_issue_date": "nan",
+          "invention_title": "nan",
+          "small_entity_indicator": "UNDISCOUNTED",
+          "aia_first_to_file": "nan"
+        }
+      ]
+    },
+    "transactions.csv.zip": {
+      "exists": true,
+      "size_mb": 2071.08,
+      "zip_inner": "transactions.csv",
+      "columns": [
+        "application_number",
+        "event_code",
+        "recorded_date"
+      ],
+      "sample": [
+        {
+          "application_number": "02048602",
+          "event_code": "SETS",
+          "recorded_date": "2001-09-19"
+        },
+        {
+          "application_number": "03002534",
+          "event_code": "LFLOST",
+          "recorded_date": "2003-10-02"
+        },
+        {
+          "application_number": "03002534",
+          "event_code": "SETS",
+          "recorded_date": "2001-09-20"
+        }
+      ]
+    },
+    "event_codes.csv.zip": {
+      "exists": true,
+      "size_mb": 0.02,
+      "zip_inner": "event_codes.csv",
+      "columns": [
+        "event_cd",
+        "event_desc"
+      ],
+      "sample": [
+        {
+          "event_cd": "102P",
+          "event_desc": "102P"
+        },
+        {
+          "event_cd": "133P",
+          "event_desc": "133P"
+        },
+        {
+          "event_cd": "1744",
+          "event_desc": "Record that the application has been reactivated."
+        }
+      ]
+    },
+    "patent_claims_fulltext.dta.zip": {
+      "exists": true,
+      "size_mb": 5579.01,
+      "zip_inner": "patent_claims_fulltext.dta",
+      "uncompressed_mb": 32763.09,
+      "note": "Skipped full .dta.zip decompression during inventory; cohort rows cached in data/interim/filtered_patent_claims.parquet"
+    },
+    "patent_bigquery_lai_features.csv": {
+      "exists": true,
+      "size_mb": 3.99,
+      "columns": [
+        "patent_id",
+        "original_input",
+        "publication_number",
+        "family_id",
+        "focal_filing_ymd",
+        "focal_grant_ymd",
+        "inventor_team_size",
+        "inventor_harmonized_count",
+        "fam_countries_pub_0y",
+        "fam_countries_pub_2y",
+        "fam_countries_pub_3y",
+        "fam_countries_pub_5y",
+        "fam_countries_fil_0y",
+        "fam_countries_fil_2y",
+        "fam_countries_fil_3y",
+        "fam_countries_fil_5y",
+        "fam_us_apps_pub_0y",
+        "fam_us_apps_pub_2y",
+        "fam_us_apps_pub_3y",
+        "fam_us_apps_pub_5y",
+        "fam_us_grants_0y",
+        "fam_us_grants_2y",
+        "fam_us_grants_3y",
+        "fam_us_grants_5y",
+        "fam_us_apps_fil_0y",
+        "fam_us_apps_fil_2y",
+        "fam_us_apps_fil_3y",
+        "fam_us_apps_fil_5y"
+      ],
+      "sample": [
+        {
+          "patent_id": "8559295",
+          "original_input": "US8559295",
+          "publication_number": "US-8559295-B2",
+          "family_id": "37742404",
+          "focal_filing_ymd": "20060523",
+          "focal_grant_ymd": "20131015",
+          "inventor_team_size": "4",
+          "inventor_harmonized_count": "4",
+          "fam_countries_pub_0y": "6",
+          "fam_countries_pub_2y": "6",
+          "fam_countries_pub_3y": "6",
+          "fam_countries_pub_5y": "6",
+          "fam_countries_fil_0y": "6",
+          "fam_countries_fil_2y": "6",
+          "fam_countries_fil_3y": "6",
+          "fam_countries_fil_5y": "6",
+          "fam_us_apps_pub_0y": "1",
+          "fam_us_apps_pub_2y": "1",
+          "fam_us_apps_pub_3y": "1",
+          "fam_us_apps_pub_5y": "1",
+          "fam_us_grants_0y": "1",
+          "fam_us_grants_2y": "1",
+          "fam_us_grants_3y": "1",
+          "fam_us_grants_5y": "1",
+          "fam_us_apps_fil_0y": "1",
+          "fam_us_apps_fil_2y": "1",
+          "fam_us_apps_fil_3y": "1",
+          "fam_us_apps_fil_5y": "1"
+        },
+        {
+          "patent_id": "8370160",
+          "original_input": "US8370160",
+          "publication_number": "US-8370160-B2",
+          "family_id": "40799545",
+          "focal_filing_ymd": "20071231",
+          "focal_grant_ymd": "20130205",
+          "inventor_team_size": "3",
+          "inventor_harmonized_count": "3",
+          "fam_countries_pub_0y": "6",
+          "fam_countries_pub_2y": "6",
+          "fam_countries_pub_3y": "6",
+          "fam_countries_pub_5y": "6",
+          "fam_countries_fil_0y": "6",
+          "fam_countries_fil_2y": "6",
+          "fam_countries_fil_3y": "6",
+          "fam_countries_fil_5y": "6",
+          "fam_us_apps_pub_0y": "1",
+          "fam_us_apps_pub_2y": "1",
+          "fam_us_apps_pub_3y": "1",
+          "fam_us_apps_pub_5y": "1",
+          "fam_us_grants_0y": "1",
+          "fam_us_grants_2y": "1",
+          "fam_us_grants_3y": "1",
+          "fam_us_grants_5y": "1",
+          "fam_us_apps_fil_0y": "1",
+          "fam_us_apps_fil_2y": "1",
+          "fam_us_apps_fil_3y": "1",
+          "fam_us_apps_fil_5y": "1"
+        },
+        {
+          "patent_id": "8616611",
+          "original_input": "US8616611",
+          "publication_number": "US-8616611-B2",
+          "family_id": "56291029",
+          "focal_filing_ymd": "20080801",
+          "focal_grant_ymd": "20131231",
+          "inventor_team_size": "5",
+          "inventor_harmonized_count": "5",
+          "fam_countries_pub_0y": "6",
+          "fam_countries_pub_2y": "6",
+          "fam_countries_pub_3y": "6",
+          "fam_countries_pub_5y": "6",
+          "fam_countries_fil_0y": "6",
+          "fam_countries_fil_2y": "6",
+          "fam_countries_fil_3y": "6",
+          "fam_countries_fil_5y": "6",
+          "fam_us_apps_pub_0y": "1",
+          "fam_us_apps_pub_2y": "1",
+          "fam_us_apps_pub_3y": "1",
+          "fam_us_apps_pub_5y": "1",
+          "fam_us_grants_0y": "1",
+          "fam_us_grants_2y": "1",
+          "fam_us_grants_3y": "1",
+          "fam_us_grants_5y": "1",
+          "fam_us_apps_fil_0y": "1",
+          "fam_us_apps_fil_2y": "1",
+          "fam_us_apps_fil_3y": "1",
+          "fam_us_apps_fil_5y": "1"
+        }
+      ]
+    },
+    "patent_family_size.csv": {
+      "exists": true,
+      "size_mb": 2.32,
+      "columns": [
+        "original_input",
+        "matched_pub_numbers",
+        "family_size_countries",
+        "family_size_applications",
+        "family_size_publications",
+        "major_market_index",
+        "all_countries",
+        "earliest_priority_date"
+      ],
+      "sample": [
+        {
+          "original_input": "US7982024",
+          "matched_pub_numbers": "US-7982024-B2",
+          "family_size_countries": "53",
+          "family_size_applications": "80",
+          "family_size_publications": "116",
+          "major_market_index": "1.0",
+          "all_countries": "AP, AR, AT, AU, BG, BR, CA, CN, CR, CU, CZ, DE, DK, DZ, EA, EC, EE, EP, ES, GE, GT, HK, HN, HR, HU, IL, IS, JP, KR, MA, ME, MX, MY, NO, NZ, OA, PA, PE, PL, PT, PY, RS, SG, SK, SV, TN, TW, UA, US, UY, WO, YU, ZA",
+          "earliest_priority_date": "20010105"
+        },
+        {
+          "original_input": "US8063044",
+          "matched_pub_numbers": "US-8063044-B2",
+          "family_size_countries": "53",
+          "family_size_applications": "66",
+          "family_size_publications": "95",
+          "major_market_index": "1.0",
+          "all_countries": "AP, AR, AT, AU, BG, BR, CA, CN, CR, CY, CZ, DE, DK, DO, EA, EC, EE, EP, ES, GB, GE, GT, HK, HN, HR, HU, IL, IS, JP, KR, MA, ME, MX, MY, NO, NZ, OA, PA, PE, PL, PT, RS, SI, SK, SV, TN, TW, UA, US, UY, WO, YU, ZA",
+          "earliest_priority_date": "20010110"
+        },
+        {
+          "original_input": "US7964607",
+          "matched_pub_numbers": "US-7964607-B2",
+          "family_size_countries": "44",
+          "family_size_applications": "44",
+          "family_size_publications": "58",
+          "major_market_index": "1.0",
+          "all_countries": "AP, AR, AT, AU, BR, CA, CL, CN, CO, CR, CU, CY, DK, DO, EA, EC, EP, ES, GE, GT, HK, HR, IL, JP, KR, MA, ME, MX, MY, NI, NZ, PA, PE, PL, PT, RS, SI, SV, TN, TW, UA, US, WO, ZA",
+          "earliest_priority_date": "20070511"
+        }
+      ]
+    },
+    "patent_document_stats.csv": {
+      "exists": true,
+      "size_mb": 226.01,
+      "columns": [
+        "pat_no",
+        "pat_clm_ct",
+        "pat_wrd_ct",
+        "pat_wrd_min",
+        "pat_dep_clm_ct",
+        "pat_dep_wrd_ct",
+        "pat_dep_wrd_min",
+        "pat_wrd_avg",
+        "pat_dep_wrd_avg",
+        "appl_id"
+      ],
+      "sample": [
+        {
+          "pat_no": "3930271",
+          "pat_clm_ct": "3",
+          "pat_wrd_ct": "175",
+          "pat_wrd_min": "54",
+          "pat_dep_clm_ct": "1",
+          "pat_dep_wrd_ct": "32",
+          "pat_dep_wrd_min": "32",
+          "pat_wrd_avg": "58.33333",
+          "pat_dep_wrd_avg": "32",
+          "appl_id": "nan"
+        },
+        {
+          "pat_no": "3930272",
+          "pat_clm_ct": "1",
+          "pat_wrd_ct": "204",
+          "pat_wrd_min": "204",
+          "pat_dep_clm_ct": "2",
+          "pat_dep_wrd_ct": "62",
+          "pat_dep_wrd_min": "16",
+          "pat_wrd_avg": "204",
+          "pat_dep_wrd_avg": "31",
+          "appl_id": "nan"
+        },
+        {
+          "pat_no": "3930273",
+          "pat_clm_ct": "7",
+          "pat_wrd_ct": "1474",
+          "pat_wrd_min": "190",
+          "pat_dep_clm_ct": "17",
+          "pat_dep_wrd_ct": "937",
+          "pat_dep_wrd_min": "33",
+          "pat_wrd_avg": "210.5714",
+          "pat_dep_wrd_avg": "55.11765",
+          "appl_id": "nan"
+        }
+      ]
+    },
+    "g_patent.tsv.zip": {
+      "exists": true,
+      "size_mb": 221.33,
+      "zip_inner": "g_patent.tsv",
+      "columns": [
+        "patent_id",
+        "patent_type",
+        "patent_date",
+        "patent_title",
+        "wipo_kind",
+        "num_claims",
+        "withdrawn",
+        "filename"
+      ],
+      "sample": [
+        {
+          "patent_id": "10000000",
+          "patent_type": "utility",
+          "patent_date": "2018-06-19",
+          "patent_title": "Coherent LADAR using intra-pixel quadrature detection",
+          "wipo_kind": "B2",
+          "num_claims": "20",
+          "withdrawn": "0",
+          "filename": "ipg180619.xml"
+        },
+        {
+          "patent_id": "10000001",
+          "patent_type": "utility",
+          "patent_date": "2018-06-19",
+          "patent_title": "Injection molding machine and mold thickness control method",
+          "wipo_kind": "B2",
+          "num_claims": "12",
+          "withdrawn": "0",
+          "filename": "ipg180619.xml"
+        },
+        {
+          "patent_id": "10000002",
+          "patent_type": "utility",
+          "patent_date": "2018-06-19",
+          "patent_title": "Method for manufacturing polymer film and co-extruded film",
+          "wipo_kind": "B2",
+          "num_claims": "9",
+          "withdrawn": "0",
+          "filename": "ipg180619.xml"
+        }
+      ]
+    },
+    "g_assignee_disambiguated.tsv.zip": {
+      "exists": true,
+      "size_mb": 345.94,
+      "zip_inner": "g_assignee_disambiguated.tsv",
+      "columns": [
+        "patent_id",
+        "assignee_sequence",
+        "assignee_id",
+        "disambig_assignee_individual_name_first",
+        "disambig_assignee_individual_name_last",
+        "disambig_assignee_organization",
+        "assignee_type",
+        "location_id"
+      ],
+      "sample": [
+        {
+          "patent_id": "4488683",
+          "assignee_sequence": "0",
+          "assignee_id": "a9d256f6-26f6-4553-a8ae-1a1bf4de1030",
+          "disambig_assignee_individual_name_first": "nan",
+          "disambig_assignee_individual_name_last": "nan",
+          "disambig_assignee_organization": "Metal Works Ramat David",
+          "assignee_type": "3",
+          "location_id": "50dc5d46-16c8-11ed-9b5f-1234bde3cd05"
+        },
+        {
+          "patent_id": "11872626",
+          "assignee_sequence": "0",
+          "assignee_id": "3ffdc6b4-9949-4395-9aae-f90cb3a18637",
+          "disambig_assignee_individual_name_first": "nan",
+          "disambig_assignee_individual_name_last": "nan",
+          "disambig_assignee_organization": "DIVERGENT TECHNOLOGIES, INC.",
+          "assignee_type": "2",
+          "location_id": "15c69712-16c8-11ed-9b5f-1234bde3cd05"
+        },
+        {
+          "patent_id": "5856666",
+          "assignee_sequence": "0",
+          "assignee_id": "bdcc4e9e-662e-4d11-bc1a-7beddcb4e431",
+          "disambig_assignee_individual_name_first": "nan",
+          "disambig_assignee_individual_name_last": "nan",
+          "disambig_assignee_organization": "U.S. Philips Corporation",
+          "assignee_type": "2",
+          "location_id": "92237ca2-16c8-11ed-9b5f-1234bde3cd05"
+        }
+      ]
+    },
+    "g_inventor_disambiguated.tsv.zip": {
+      "exists": true,
+      "size_mb": 674.73,
+      "zip_inner": "g_inventor_disambiguated.tsv",
+      "columns": [
+        "patent_id",
+        "inventor_sequence",
+        "inventor_id",
+        "disambig_inventor_name_first",
+        "disambig_inventor_name_last",
+        "gender_code",
+        "location_id"
+      ],
+      "sample": [
+        {
+          "patent_id": "D1006496",
+          "inventor_sequence": "0",
+          "inventor_id": "fl:we_ln:jiang-165",
+          "disambig_inventor_name_first": "Wenjing",
+          "disambig_inventor_name_last": "Jiang",
+          "gender_code": "F",
+          "location_id": "9d072d42-49af-11ed-9879-1234bde3cd05"
+        },
+        {
+          "patent_id": "12029253",
+          "inventor_sequence": "4",
+          "inventor_id": "fl:ei_ln:baumker-1",
+          "disambig_inventor_name_first": "Eiko",
+          "disambig_inventor_name_last": "B\u00c4UMKER",
+          "gender_code": "M",
+          "location_id": "67149e17-49af-11ed-9879-1234bde3cd05"
+        },
+        {
+          "patent_id": "6584128",
+          "inventor_sequence": "0",
+          "inventor_id": "fl:ri_ln:kroeger-1",
+          "disambig_inventor_name_first": "Richard",
+          "disambig_inventor_name_last": "Kroeger",
+          "gender_code": "M",
+          "location_id": "nan"
+        }
+      ]
+    },
+    "g_cpc_current.tsv.zip": {
+      "exists": true,
+      "size_mb": 479.79,
+      "zip_inner": "g_cpc_current.tsv",
+      "columns": [
+        "patent_id",
+        "cpc_sequence",
+        "cpc_section",
+        "cpc_class",
+        "cpc_subclass",
+        "cpc_group",
+        "cpc_type"
+      ],
+      "sample": [
+        {
+          "patent_id": "3950000",
+          "cpc_sequence": "0",
+          "cpc_section": "A",
+          "cpc_class": "A63",
+          "cpc_subclass": "A63C",
+          "cpc_group": "A63C9/001",
+          "cpc_type": "inventional"
+        },
+        {
+          "patent_id": "3950000",
+          "cpc_sequence": "1",
+          "cpc_section": "A",
+          "cpc_class": "A63",
+          "cpc_subclass": "A63C",
+          "cpc_group": "A63C9/00",
+          "cpc_type": "inventional"
+        },
+        {
+          "patent_id": "3950000",
+          "cpc_sequence": "2",
+          "cpc_section": "A",
+          "cpc_class": "A63",
+          "cpc_subclass": "A63C",
+          "cpc_group": "A63C9/002",
+          "cpc_type": "inventional"
+        }
+      ]
+    },
+    "g_us_patent_citation.tsv.zip": {
+      "exists": true,
+      "size_mb": 2149.38,
+      "zip_inner": "g_us_patent_citation.tsv",
+      "columns": [
+        "patent_id",
+        "citation_sequence",
+        "citation_patent_id",
+        "citation_date",
+        "record_name",
+        "wipo_kind",
+        "citation_category"
+      ],
+      "sample": [
+        {
+          "patent_id": "10000000",
+          "citation_sequence": "0",
+          "citation_patent_id": "5093563",
+          "citation_date": "1992-03-01",
+          "record_name": "Small",
+          "wipo_kind": "A",
+          "citation_category": "cited by examiner"
+        },
+        {
+          "patent_id": "10000000",
+          "citation_sequence": "1",
+          "citation_patent_id": "5751830",
+          "citation_date": "1998-05-01",
+          "record_name": "Hutchinson",
+          "wipo_kind": "A",
+          "citation_category": "cited by applicant"
+        },
+        {
+          "patent_id": "10000001",
+          "citation_sequence": "0",
+          "citation_patent_id": "7804268",
+          "citation_date": "2010-09-01",
+          "record_name": "Park",
+          "wipo_kind": "B2",
+          "citation_category": "cited by examiner"
+        }
+      ]
+    },
+    "g_rel_app_text.tsv.zip": {
+      "exists": true,
+      "size_mb": 231.01,
+      "zip_inner": "g_rel_app_text.tsv",
+      "columns": [
+        "patent_id",
+        "rel_app_text"
+      ],
+      "sample": [
+        {
+          "patent_id": "9578490",
+          "rel_app_text": "CROSS-REFERENCE TO RELATED APPLICATIONS This application is a continuation of International Patent Application No. PCT/CN2013/080097 filed on Jul. 25, 2013. This application claims the benefit and priority of Chinese Application No. 201210266450.6, filed Jul. 30, 2012. The entire disclosures of each of the above applications are incorporated herein by reference."
+        },
+        {
+          "patent_id": "10514592",
+          "rel_app_text": "The present application is a 35 U.S.C. \u00a7 371 National Phase conversion of International (PCT) Patent Application No. PCT/CN2017/100000 filed on Aug. 31, 2017, which claims foreign priority of Chinese Patent Application No. 201610946302.7, filed on Oct. 26, 2016 in the State Intellectual Property Office of China, the contents of all of which are hereby incorporated by reference."
+        },
+        {
+          "patent_id": "5686891",
+          "rel_app_text": "This application is a Continuation-In-Part Application of U.S. patent application Ser. No. 08/581,447 filed on Dec. 29, 1995 for: SYSTEM FOR LOCATING AN OBJECT. "
+        }
+      ]
+    },
+    "g_application.tsv.zip": {
+      "exists": true,
+      "size_mb": 68.28,
+      "zip_inner": "g_application.tsv",
+      "columns": [
+        "application_id",
+        "patent_id",
+        "patent_application_type",
+        "filing_date",
+        "series_code",
+        "rule_47_flag"
+      ],
+      "sample": [
+        {
+          "application_id": "05497504",
+          "patent_id": "3963197",
+          "patent_application_type": "05",
+          "filing_date": "1074-08-14",
+          "series_code": "05",
+          "rule_47_flag": "0"
+        },
+        {
+          "application_id": "05508062",
+          "patent_id": "3933359",
+          "patent_application_type": "05",
+          "filing_date": "1074-09-23",
+          "series_code": "05",
+          "rule_47_flag": "0"
+        },
+        {
+          "application_id": "05518254",
+          "patent_id": "3941467",
+          "patent_application_type": "05",
+          "filing_date": "1074-10-29",
+          "series_code": "05",
+          "rule_47_flag": "0"
+        }
+      ]
+    }
+  },
+  "interim_schemas": {
+    "cohort_patents.parquet": {
+      "exists": true,
+      "size_mb": 2.25,
+      "num_rows": 55428,
+      "columns": [
+        "patent_id",
+        "patent_date",
+        "patent_title",
+        "patent_abstract",
+        "grant_year",
+        "assignee_id",
+        "f500_company_name",
+        "industry",
+        "sector",
+        "is_baseline_2010",
+        "label_year12"
+      ],
+      "sample": [
+        {
+          "patent_id": "7640720",
+          "patent_date": "2010-01-05",
+          "patent_title": "Draper belt construction to control translation",
+          "patent_abstract": "<NA>",
+          "grant_year": "2010",
+          "assignee_id": "17b756b2-5243-4284-9053-957d4df02f9a",
+          "f500_company_name": "Deere & Company",
+          "industry": "Construction and Farm Machinery",
+          "sector": "Industrials",
+          "is_baseline_2010": "True",
+          "label_year12": "<NA>"
+        },
+        {
+          "patent_id": "7640721",
+          "patent_date": "2010-01-05",
+          "patent_title": "Tractor and baler combination with automatic baling and steering control",
+          "patent_abstract": "<NA>",
+          "grant_year": "2010",
+          "assignee_id": "17b756b2-5243-4284-9053-957d4df02f9a",
+          "f500_company_name": "Deere & Company",
+          "industry": "Construction and Farm Machinery",
+          "sector": "Industrials",
+          "is_baseline_2010": "True",
+          "label_year12": "<NA>"
+        },
+        {
+          "patent_id": "7640743",
+          "patent_date": "2010-01-05",
+          "patent_title": "Aircraft flight control user interface linkage system",
+          "patent_abstract": "<NA>",
+          "grant_year": "2010",
+          "assignee_id": "1b7df2b5-6ba8-45e7-978f-a91d69bf49be",
+          "f500_company_name": "Honeywell International Inc.",
+          "industry": "Aerospace & Defense",
+          "sector": "Aerospace & Defense",
+          "is_baseline_2010": "True",
+          "label_year12": "<NA>"
+        }
+      ]
+    },
+    "cohort_patent_assignees.parquet": {
+      "exists": true,
+      "size_mb": 0.43,
+      "num_rows": 55433,
+      "columns": [
+        "patent_id",
+        "assignee_id",
+        "f500_company_name",
+        "industry",
+        "sector"
+      ],
+      "sample": [
+        {
+          "patent_id": "7640720",
+          "assignee_id": "17b756b2-5243-4284-9053-957d4df02f9a",
+          "f500_company_name": "Deere & Company",
+          "industry": "Construction and Farm Machinery",
+          "sector": "Industrials"
+        },
+        {
+          "patent_id": "7640721",
+          "assignee_id": "17b756b2-5243-4284-9053-957d4df02f9a",
+          "f500_company_name": "Deere & Company",
+          "industry": "Construction and Farm Machinery",
+          "sector": "Industrials"
+        },
+        {
+          "patent_id": "7640743",
+          "assignee_id": "1b7df2b5-6ba8-45e7-978f-a91d69bf49be",
+          "f500_company_name": "Honeywell International Inc.",
+          "industry": "Aerospace & Defense",
+          "sector": "Aerospace & Defense"
+        }
+      ]
+    },
+    "filtered_application.parquet": {
+      "exists": true,
+      "size_mb": 0.48,
+      "num_rows": 55428,
+      "columns": [
+        "patent_id",
+        "filing_date"
+      ],
+      "sample": [
+        {
+          "patent_id": "7696460",
+          "filing_date": "1978-02-16"
+        },
+        {
+          "patent_id": "7958718",
+          "filing_date": "1989-07-07"
+        },
+        {
+          "patent_id": "8132494",
+          "filing_date": "1991-04-10"
+        }
+      ]
+    },
+    "filtered_cohort_app_numbers.parquet": {
+      "exists": true,
+      "size_mb": 0.84,
+      "num_rows": 55413,
+      "columns": [
+        "patent_id",
+        "application_number",
+        "filing_date"
+      ],
+      "sample": [
+        {
+          "patent_id": "7696460",
+          "application_number": "05879642",
+          "filing_date": "1978-02-16"
+        },
+        {
+          "patent_id": "7958718",
+          "application_number": "07376813",
+          "filing_date": "1989-07-07"
+        },
+        {
+          "patent_id": "8132494",
+          "application_number": "07683016",
+          "filing_date": "1991-04-10"
+        }
+      ]
+    },
+    "filtered_transactions.parquet": {
+      "exists": true,
+      "size_mb": 7.81,
+      "num_rows": 3202882,
+      "columns": [
+        "application_number",
+        "event_code",
+        "recorded_date"
+      ],
+      "sample": [
+        {
+          "application_number": "05879642",
+          "event_code": "PGM/",
+          "recorded_date": "2010-04-13"
+        },
+        {
+          "application_number": "05879642",
+          "event_code": "EML_NTR",
+          "recorded_date": "2010-03-25"
+        },
+        {
+          "application_number": "05879642",
+          "event_code": "WPIR",
+          "recorded_date": "2010-03-24"
+        }
+      ]
+    },
+    "filtered_us_citations.parquet": {
+      "exists": true,
+      "size_mb": 36.54,
+      "num_rows": 1994874,
+      "columns": [
+        "patent_id",
+        "citation_sequence",
+        "citation_patent_id",
+        "citation_id",
+        "citation_date",
+        "record_name",
+        "wipo_kind",
+        "citation_category"
+      ],
+      "sample": [
+        {
+          "patent_id": "10000010",
+          "citation_sequence": "2",
+          "citation_patent_id": "7851549",
+          "citation_id": "7851549",
+          "citation_date": "2010-12-01",
+          "record_name": "Sacripante et al.",
+          "wipo_kind": "B2",
+          "citation_category": "cited by applicant"
+        },
+        {
+          "patent_id": "10000025",
+          "citation_sequence": "3",
+          "citation_patent_id": "7807249",
+          "citation_id": "7807249",
+          "citation_date": "2010-10-01",
+          "record_name": "Kismarton",
+          "wipo_kind": "B2",
+          "citation_category": "cited by applicant"
+        },
+        {
+          "patent_id": "10000026",
+          "citation_sequence": "7",
+          "citation_patent_id": "8017059",
+          "citation_id": "8017059",
+          "citation_date": "2011-09-01",
+          "record_name": "Matsen et al.",
+          "wipo_kind": "B2",
+          "citation_category": "cited by applicant"
+        }
+      ]
+    },
+    "filtered_foreign_citations.parquet": {
+      "exists": true,
+      "size_mb": 3.41,
+      "num_rows": 264227,
+      "columns": [
+        "patent_id",
+        "citation_sequence",
+        "citation_application_id",
+        "citation_date",
+        "citation_category",
+        "citation_country"
+      ],
+      "sample": [
+        {
+          "patent_id": "8227486",
+          "citation_sequence": "119",
+          "citation_application_id": "WO 94/26740",
+          "citation_date": "1994-11-01",
+          "citation_category": "cited by other",
+          "citation_country": "WO"
+        },
+        {
+          "patent_id": "8078776",
+          "citation_sequence": "29",
+          "citation_application_id": "2002-374447",
+          "citation_date": "2002-12-01",
+          "citation_category": "cited by other",
+          "citation_country": "JP"
+        },
+        {
+          "patent_id": "7913297",
+          "citation_sequence": "2",
+          "citation_application_id": "10325805",
+          "citation_date": "2005-01-01",
+          "citation_category": "cited by other",
+          "citation_country": "DE"
+        }
+      ]
+    },
+    "filtered_cpc.parquet": {
+      "exists": true,
+      "size_mb": 2.28,
+      "num_rows": 354098,
+      "columns": [
+        "patent_id",
+        "cpc_section",
+        "cpc_class",
+        "cpc_subclass",
+        "cpc_group"
+      ],
+      "sample": [
+        {
+          "patent_id": "7650007",
+          "cpc_section": "G",
+          "cpc_class": "G06",
+          "cpc_subclass": "G06F",
+          "cpc_group": "G06F1/163"
+        },
+        {
+          "patent_id": "7650007",
+          "cpc_section": "A",
+          "cpc_class": "A45",
+          "cpc_subclass": "A45F",
+          "cpc_group": "A45F5/00"
+        },
+        {
+          "patent_id": "7650007",
+          "cpc_section": "H",
+          "cpc_class": "H04",
+          "cpc_subclass": "H04R",
+          "cpc_group": "H04R5/04"
+        }
+      ]
+    },
+    "filtered_claim_stats.parquet": {
+      "exists": true,
+      "size_mb": 1.81,
+      "num_rows": 55422,
+      "columns": [
+        "patent_id",
+        "pat_no",
+        "pat_clm_ct",
+        "pat_wrd_ct",
+        "pat_wrd_min",
+        "pat_dep_clm_ct",
+        "pat_dep_wrd_ct",
+        "pat_dep_wrd_min",
+        "pat_wrd_avg",
+        "pat_dep_wrd_avg",
+        "appl_id"
+      ],
+      "sample": [
+        {
+          "patent_id": "7640720",
+          "pat_no": "7640720",
+          "pat_clm_ct": "3",
+          "pat_wrd_ct": "319",
+          "pat_wrd_min": "80",
+          "pat_dep_clm_ct": "9",
+          "pat_dep_wrd_ct": "298",
+          "pat_dep_wrd_min": "20.0",
+          "pat_wrd_avg": "106.3333",
+          "pat_dep_wrd_avg": "33.11111",
+          "appl_id": "12137196"
+        },
+        {
+          "patent_id": "7640721",
+          "pat_no": "7640721",
+          "pat_clm_ct": "1",
+          "pat_wrd_ct": "215",
+          "pat_wrd_min": "215",
+          "pat_dep_clm_ct": "5",
+          "pat_dep_wrd_ct": "201",
+          "pat_dep_wrd_min": "21.0",
+          "pat_wrd_avg": "215.0",
+          "pat_dep_wrd_avg": "40.2",
+          "appl_id": "12122986"
+        },
+        {
+          "patent_id": "7640743",
+          "pat_no": "7640743",
+          "pat_clm_ct": "2",
+          "pat_wrd_ct": "781",
+          "pat_wrd_min": "273",
+          "pat_dep_clm_ct": "18",
+          "pat_dep_wrd_ct": "1903",
+          "pat_dep_wrd_min": "26.0",
+          "pat_wrd_avg": "390.5",
+          "pat_dep_wrd_avg": "105.7222",
+          "appl_id": "11835089"
+        }
+      ]
+    },
+    "filtered_patent_claims.parquet": {
+      "exists": true,
+      "size_mb": 100.31,
+      "num_rows": 1112476,
+      "columns": [
+        "patent_id",
+        "claim_no",
+        "ind_flg",
+        "claim_txt"
+      ],
+      "sample": [
+        {
+          "patent_id": "7640720",
+          "claim_no": "2",
+          "ind_flg": "0",
+          "claim_txt": "2. The assembly described in claim 1 wherein the ridge is provided on an inner surface of the conveyor belt and the groove is an annular groove provided within the roller."
+        },
+        {
+          "patent_id": "7640720",
+          "claim_no": "6",
+          "ind_flg": "1",
+          "claim_txt": "6. A draper platform comprising a frame, a cutter bar, at least one transverse conveyor assembly comprising two rollers and a conveyor belt surrounding both rollers, each of the rollers mounted to a respective support frame that is independently pivotally mounted to the frame around a transverse axis at its rear end, and an assembly for guiding the conveyor belt on the rollers, the assembly for guiding the conveyor belt on the rollers consisting solely of a ridge on an interior side of the belt and a groove within the roller, the assembly provided in the vicinity of the rear end of the rollers."
+        },
+        {
+          "patent_id": "7640720",
+          "claim_no": "7",
+          "ind_flg": "0",
+          "claim_txt": "7. The draper platform described in claim 6 wherein the ridge is provided on an inner surface of the conveyor belt and the groove is an annular groove provided within the roller."
+        }
+      ]
+    },
+    "filtered_rel_app_text.parquet": {
+      "exists": true,
+      "size_mb": 3.49,
+      "num_rows": 23973,
+      "columns": [
+        "patent_id",
+        "rel_app_text"
+      ],
+      "sample": [
+        {
+          "patent_id": "7973013",
+          "rel_app_text": "This application is filed under 35 U.S.C. 111(a) claiming the benefit under 35 U.S.C. 119(e) of U.S. provisional application 61/244,297 filed Sep. 21, 2009 which is herein incorporated by reference in its entirety for all purposes."
+        },
+        {
+          "patent_id": "8135629",
+          "rel_app_text": "CROSS-REFERENCES TO RELATED APPLICATIONS This is a divisional patent application, taking priority from U.S. patent application Ser. No. 12/177,472, filed Jul. 22, 2008; which is a division of U.S. patent application Ser. No. 10/226,456, filed Aug. 26, 2002, now U.S. Pat. No. 7,424,447; which are incorporated herein by reference."
+        },
+        {
+          "patent_id": "8259716",
+          "rel_app_text": "CROSS-REFERENCE TO RELATED APPLICATIONS/INCORPORATION BY REFERENCE This application makes reference to, claims priority to, and claims the benefit of U.S. Provisional Application Ser. No. 61/111,653, filed on Nov. 5, 2008. This application also makes reference to: U.S. patent application Ser. No. 12/470,785 filed on May 22, 2009; U.S. patent application Ser. No. 12/470,970 filed on May 22, 2009; U.S. patent application Ser. No. 11/685,554 filed Mar. 13, 2007; and U.S. patent application Ser. No. 11/473,205 filed Jun. 22, 2006. Each of the above stated applications is hereby incorporated herein by reference in its entirety."
+        }
+      ]
+    },
+    "filtered_family_size.parquet": {
+      "exists": true,
+      "size_mb": 1.19,
+      "num_rows": 40381,
+      "columns": [
+        "original_input",
+        "matched_pub_numbers",
+        "family_size_countries",
+        "family_size_applications",
+        "family_size_publications",
+        "major_market_index",
+        "all_countries",
+        "earliest_priority_date",
+        "patent_id"
+      ],
+      "sample": [
+        {
+          "original_input": "US7982024",
+          "matched_pub_numbers": "US-7982024-B2",
+          "family_size_countries": "53",
+          "family_size_applications": "80",
+          "family_size_publications": "116",
+          "major_market_index": "1.0",
+          "all_countries": "AP, AR, AT, AU, BG, BR, CA, CN, CR, CU, CZ, DE, DK, DZ, EA, EC, EE, EP, ES, GE, GT, HK, HN, HR, HU, IL, IS, JP, KR, MA, ME, MX, MY, NO, NZ, OA, PA, PE, PL, PT, PY, RS, SG, SK, SV, TN, TW, UA, US, UY, WO, YU, ZA",
+          "earliest_priority_date": "20010105",
+          "patent_id": "7982024"
+        },
+        {
+          "original_input": "US8063044",
+          "matched_pub_numbers": "US-8063044-B2",
+          "family_size_countries": "53",
+          "family_size_applications": "66",
+          "family_size_publications": "95",
+          "major_market_index": "1.0",
+          "all_countries": "AP, AR, AT, AU, BG, BR, CA, CN, CR, CY, CZ, DE, DK, DO, EA, EC, EE, EP, ES, GB, GE, GT, HK, HN, HR, HU, IL, IS, JP, KR, MA, ME, MX, MY, NO, NZ, OA, PA, PE, PL, PT, RS, SI, SK, SV, TN, TW, UA, US, UY, WO, YU, ZA",
+          "earliest_priority_date": "20010110",
+          "patent_id": "8063044"
+        },
+        {
+          "original_input": "US7964607",
+          "matched_pub_numbers": "US-7964607-B2",
+          "family_size_countries": "44",
+          "family_size_applications": "44",
+          "family_size_publications": "58",
+          "major_market_index": "1.0",
+          "all_countries": "AP, AR, AT, AU, BR, CA, CL, CN, CO, CR, CU, CY, DK, DO, EA, EC, EP, ES, GE, GT, HK, HR, IL, JP, KR, MA, ME, MX, MY, NI, NZ, PA, PE, PL, PT, RS, SI, SV, TN, TW, UA, US, WO, ZA",
+          "earliest_priority_date": "20070511",
+          "patent_id": "7964607"
+        }
+      ]
+    },
+    "filtered_citing_grant_dates.parquet": {
+      "exists": true,
+      "size_mb": 1.72,
+      "num_rows": 342351,
+      "columns": [
+        "patent_id",
+        "citing_date"
+      ],
+      "sample": [
+        {
+          "patent_id": "10000010",
+          "citing_date": "2018-06-19"
+        },
+        {
+          "patent_id": "10000025",
+          "citing_date": "2018-06-19"
+        },
+        {
+          "patent_id": "10000026",
+          "citing_date": "2018-06-19"
+        }
+      ]
+    }
+  }
+}

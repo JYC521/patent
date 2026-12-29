@@ -1,0 +1,5 @@
+PCA-16 vs PCA-32 Sensitivity Check on B3b_A4_plus_Text_Portable
+
+10-Fold CV | RandomForest | PCA-16: AUC=0.7966, MacF1=0.7097 | PCA-32: AUC=0.7950, MacF1=0.7107 (dAUC=-0.0016, dF1=+0.0010)
+10-Fold CV | LightGBM     | PCA-16: AUC=0.7937, MacF1=0.7061 | PCA-32: AUC=0.7935, MacF1=0.7048 (dAUC=-0.0002, dF1=-0.0012)
+10-Fold CV | XGBoost      | PCA-16: AUC=0.7955, MacF1=0.7073 | PCA-32: AUC=0.7947, MacF1=0.7066 (dAUC=-0.0008, dF1=-0.0006)

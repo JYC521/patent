@@ -1,0 +1,13 @@
+{
+  "checkpoint": "AI-Growth-Lab/PatentSBERTa",
+  "device": "cpu",
+  "max_length": 80,
+  "batch_size": 32,
+  "shape": [
+    55428,
+    768
+  ],
+  "dtype": "float16",
+  "benchmark_200_sec": 13.53,
+  "total_extract_min": 55.41
+}
